@@ -1,0 +1,26 @@
+package br.com.marcio.reginintegracaoarquivo.repositorio;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import br.com.marcio.reginintegracaoarquivo.modelo.elotech.Bairro;
+
+
+public interface BairroRepositorio extends JpaRepository<Bairro, BigDecimal>
+{
+	@Query(value="select b from Bairro b where b.strDescricao like ?1 and b.decCidade = ?2 order by b.decBairro desc")
+	List<Bairro> findBairroByStrDescricaoAndDecCidade(String strDescricao, BigDecimal decCidade);
+	
+	@Query(value="select nextval('aise.s90bairro_7102')", nativeQuery=true)
+	Integer findBairroBySequencial();
+	
+	Bairro findByStrDescricaoLike(String strDescricao);
+	Bairro findByStrDescricao(String strDescricao);
+	
+	@Query(value="select nextval(?1)", nativeQuery=true)
+	Integer findByUltimo(String nomeSeq);
+}
+

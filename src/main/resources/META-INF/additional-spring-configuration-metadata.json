@@ -1,0 +1,17 @@
+{"properties": [
+  {
+    "name": "log.caminhoArquivoLog",
+    "type": "java.lang.String",
+    "description": "A description for 'log.caminhoArquivoLog'"
+  },
+  {
+    "name": "upload.caminho",
+    "type": "java.lang.String",
+    "description": "A description for 'upload.caminho'"
+  },
+  {
+    "name": "upload_caminho",
+    "type": "java.lang.String",
+    "description": "A description for 'upload_caminho'"
+  }
+]}

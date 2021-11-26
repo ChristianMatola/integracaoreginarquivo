@@ -1,0 +1,285 @@
+package br.com.marcio.reginintegracaoarquivo.servico;
+
+import java.math.BigDecimal;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import br.com.marcio.reginintegracaoarquivo.modelo.PscProtEventoRfb;
+import br.com.marcio.reginintegracaoarquivo.modelo.RucComp;
+import br.com.marcio.reginintegracaoarquivo.modelo.RucEstab;
+import br.com.marcio.reginintegracaoarquivo.modelo.RucGeneral;
+import br.com.marcio.reginintegracaoarquivo.modelo.RucProf;
+import br.com.marcio.reginintegracaoarquivo.modelo.elotech.CadastroGeral;
+import br.com.marcio.reginintegracaoarquivo.modelo.elotech.CadastroMobiliario;
+import br.com.marcio.reginintegracaoarquivo.modelo.elotech.ContratoSocial;
+import br.com.marcio.reginintegracaoarquivo.modelo.elotech.Pessoa;
+import br.com.marcio.reginintegracaoarquivo.util.Utilidade;
+
+
+@Service
+public class ProcessaDadosServico {
+
+	@Autowired
+	RucGeneralServico rucGeneralServico;
+
+	@Autowired
+	RucEstabServico rucEstabServico;
+
+	@Autowired
+	RucProfServico rucProfServico;
+
+	@Autowired
+	RucCompServico rucCompServico;
+
+	@Autowired
+	PscProtEventoRfbServico pscProtEventoRfbServico;
+	
+	@Autowired
+	private CadastroGeralServico cadastroGeralServico;
+
+	@Autowired
+	private CadastroMobiliarioServico cadastroMobiliarioServico;
+
+	@Autowired
+	private MobiliarioSituacaoServico mobiarioSituacaoServico;
+
+	@Autowired
+	private MobiliarioAtividadeServico mobiarioAtividadeServico;
+
+	@Autowired
+	private MobiliarioCnaeServico mobiarioCnaeServico;
+
+	@Autowired
+	private ContratoSocialServico contratoSocialServico;
+
+	@Autowired
+	private ContatoPessoaServico contatoPessoaServico;
+
+	@Autowired
+	private ContratoSocialPessoaServico contratoSocialPessoaServico;
+
+	@Autowired
+	private PessoaEnderecoServico pessoaEnderecoServico;
+
+	@Autowired
+	private PessoaServico pessoaServico;
+	
+	private Integer existeTipo209(List<PscProtEventoRfb> lstPscProtEventoRfb, Integer intForcar, String strCpfCnpj) {
+		Integer intRet = 0;
+		for (Iterator iterator = lstPscProtEventoRfb.iterator(); iterator.hasNext();) {
+			PscProtEventoRfb pscProtEventoRfb = (PscProtEventoRfb) iterator.next();
+			if (pscProtEventoRfb.getPev_cod_evento() == 209)
+				intRet = 1;
+		}
+		if (intRet == 0) {
+			 CadastroGeral cadastrogeral = cadastroGeralServico.obtemCadastroGeralCNPJ(strCpfCnpj.trim());
+			 if (cadastrogeral == null) {
+				 intRet = 1;
+			 }
+		}
+		/*
+		if(intForcar == 1)
+			intRet = 1;
+		*/
+		return intRet;
+	}
+	private Integer existeTipo(List<PscProtEventoRfb> lstPscProtEventoRfb, Integer intTipo) {
+		Integer intRet = 0;
+		for (Iterator iterator = lstPscProtEventoRfb.iterator(); iterator.hasNext();) {
+			PscProtEventoRfb pscProtEventoRfb = (PscProtEventoRfb) iterator.next();
+			if (pscProtEventoRfb.getPev_cod_evento() != intTipo)
+				return 1;
+		}
+		return intRet;
+	}
+	
+	public Integer validacaoPrimaria(String strProtocolo) {
+		Integer intRetorno = null;
+		
+		RucGeneral rucGeneral = rucGeneralServico.obtemRucGeneral(strProtocolo);
+		List<PscProtEventoRfb> lstPscProtEventoRfb = pscProtEventoRfbServico.obtemPscProtEventoRfb(rucGeneral.getIntIdRucGeneral());
+		
+		Integer intExisteTipo = existeTipo(lstPscProtEventoRfb, 101);
+		if (intExisteTipo == 1)
+		{
+			Integer intTotal = cadastroGeralServico.obtemTotalCadastros(rucGeneral.getRgecgccpf().trim());
+			if (intTotal == 0)
+			{
+				intRetorno = 1;
+				rucGeneral.setIntIdErro(intRetorno);
+				rucGeneral.setStrStatusImportacao("N");
+				rucGeneralServico.salvarRucGeneral(rucGeneral);
+			}
+		}
+		
+		return intRetorno;
+	}
+
+	public Integer processamentoDados(String strProtocolo, Integer intForcar) {
+		// busca dados
+		int intRetorno = 0;
+		//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [RucGeneral - ObtemRucGeneral]", "P");
+		RucGeneral rucGeneral = rucGeneralServico.obtemRucGeneral(strProtocolo);
+		//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [PscProtEventoRfb - ObtemPscProtEventoRfb]", "P");
+		List<PscProtEventoRfb> lstPscProtEventoRfb = pscProtEventoRfbServico.obtemPscProtEventoRfb(rucGeneral.getIntIdRucGeneral());
+
+		//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [RucEstab - ObtemRucEstab]", "P");
+		RucEstab rucEstab = rucEstabServico.obtemRucEstab(rucGeneral.getIntIdRucGeneral());
+		// ------------
+
+		try {
+
+			// Inclusão de novos cadastros
+			// 101 Novo cadastro na cidade o 209 é descrito como alteração, mas é um novo
+			// cadastro no sistema, pois a empresa vem de outra cidade do estado
+			if ((lstPscProtEventoRfb.get(0).getPev_cod_evento() == 101) || (existeTipo209(lstPscProtEventoRfb, intForcar, rucGeneral.getRgecgccpf().trim()) == 1)) {
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Novo Cadastro]", "P");
+				// Cadastra as pessoas referente a empresa (Empresa e sócios)
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Obtem Código Pessoa]", "P");
+				BigDecimal decIdPessoa = pessoaServico.processaCadastroPessoa(rucGeneral, rucEstab, intForcar);
+
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Contato Pessoa]", "P");
+				contatoPessoaServico.salvarContatoPessoa(rucGeneral.getIntIdRucGeneral());
+
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral]", "P");
+				CadastroGeral cadastroGeral = cadastroGeralServico.salvarCadastroGeral(rucGeneral, rucEstab, decIdPessoa);
+
+				Utilidade.geraArquivo(
+						Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroMobiliario]", "P");
+				cadastroMobiliarioServico.salvarCadastroMobiliario(cadastroGeral, rucGeneral, rucEstab.getRes_area());
+
+				Utilidade.geraArquivo(
+						Calendar.getInstance().getTime() + " ProcessamentoDados [Salva SituacaoMobiliario]", "P");
+				mobiarioSituacaoServico.salvarMobiliarioSituacao(cadastroGeral.getCadastrogeral());
+
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva contrato social]", "P");
+				ContratoSocial contratoSocial = new ContratoSocial();
+				if (existeTipo209(lstPscProtEventoRfb, intForcar, rucGeneral.getRgecgccpf().trim()) == 1)
+					contratoSocial = contratoSocialServico.salvarContratoSocial(
+							cadastroGeral.getCadastrogeral(),
+							rucGeneral.getIntIdRucGeneral(),
+							"");
+				else
+					contratoSocial = contratoSocialServico.salvarContratoSocial(cadastroGeral.getCadastrogeral(),
+							rucGeneral.getIntIdRucGeneral());
+
+				//Utilidade.geraArquivo(
+				//		Calendar.getInstance().getTime() + " ProcessamentoDados [Salva contrato social pessoa]", "P");
+				contratoSocialPessoaServico.salvarContratoSocialPessoa(rucGeneral.getIntIdRucGeneral(),
+						cadastroGeral.getCadastrogeral(),contratoSocial);
+
+				//Utilidade.geraArquivo(
+				//		Calendar.getInstance().getTime() + " ProcessamentoDados [Salva Mobiliario Atividade]", "P");
+				mobiarioAtividadeServico.salvarMobiliarioAtividade(cadastroGeral.getCadastrogeral(),
+						rucGeneral.getIntIdRucGeneral());
+
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva Mobiliario Cnae]",
+				//		"P");
+				mobiarioCnaeServico.salvarMobiliarioCnae(cadastroGeral.getCadastrogeral(),
+						rucGeneral.getIntIdRucGeneral());
+
+				//Utilidade.geraArquivo(
+				//		Calendar.getInstance().getTime() + " ProcessamentoDados [Obtem codigo CadastroGeral]", "P");
+				rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
+
+				rucGeneral.setDtaGravacao(new Date());
+				rucGeneral.setStrStatusImportacao("G");
+				rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral]", "P");
+				rucGeneralServico.salvarRucGeneral(rucGeneral);
+			} else {
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Alteracao Cadastro]", "P");
+				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Obtem CadastroGeral]", "P");
+				CadastroGeral cadastroGeral = cadastroGeralServico.obtemCadastroGeralUnico(rucGeneral.getRgecgccpf().trim());
+
+				if (cadastroGeral != null) {
+					//Utilidade.geraArquivo(
+					//		Calendar.getInstance().getTime() + " ProcessamentoDados [CadastroGeral Encontrado]", "P");
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Obtem Pessoa]", "P");
+					Pessoa pessoa = pessoaServico.obtemPessoa(cadastroGeral.getPessoa());
+
+					for (Iterator iterator = lstPscProtEventoRfb.iterator(); iterator.hasNext();) {
+						PscProtEventoRfb pscProtEventoRfb = (PscProtEventoRfb) iterator.next();
+
+						if (pscProtEventoRfb.getPev_cod_evento() == 202) // 202 - Alteração da pessoa física responsável
+																			// perante o CNPJ
+						{// Aqui ver uma forma de sempre incluir um novo contrato social com as novas
+							// informacoes
+							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 202]", "P");
+							pessoaServico.processaCadastroPessoa(rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral()), intForcar);
+							contratoSocialPessoaServico.alterarContratoSocialPessoa(rucGeneral.getIntIdRucGeneral(),
+									cadastroGeral.getCadastrogeral());
+						} 
+						else if (pscProtEventoRfb.getPev_cod_evento() == 203) // 203 - Exclusão do título do
+																				// estabelecimento (nome de fantasia)
+						{
+							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 203]", "P");
+							pessoa.setStrNomeFantasiaPessoa("");
+							pessoaServico.salvarPessoa(pessoa);
+						} 
+						else if (pscProtEventoRfb.getPev_cod_evento() == 211) // Alteração de endereço dentro do mesmo
+																				// município
+						{
+							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 211]", "P");
+							RucProf rucProf = rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral(),
+									                                      rucGeneral.getRgecgccpf());
+							pessoaEnderecoServico.alterarPessoaEndereco(pessoa.getDecPessoa(), rucEstab);
+						} 
+						else if (pscProtEventoRfb.getPev_cod_evento() == 220) // 220 - Alteração do nome empresarial
+																				// (firma ou denominação)
+						{
+							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 220]", "P");
+							pessoa.setStrNomePessoa(rucGeneral.getRgenomb());
+							pessoaServico.salvarPessoa(pessoa);
+						} 
+						else if (pscProtEventoRfb.getPev_cod_evento() == 225) // 225 - Alteração da natureza jurídica
+						{
+							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 225]", "P");
+							CadastroMobiliario cadastroMobiliario = cadastroMobiliarioServico
+									.obtemCadastroMobiliario(cadastroGeral.getCadastrogeral());
+							RucComp rucComp = rucCompServico.obtemRucComp(rucGeneral.getIntIdRucGeneral());
+							cadastroMobiliario.setIdnaturezajuridica(new BigDecimal(rucComp.getRco_tnc_cod_natur()));
+							cadastroMobiliarioServico.salvarCadastroMobiliario(cadastroMobiliario);
+						} 
+						else if (pscProtEventoRfb.getPev_cod_evento() == 244) // 244 - Alteração de atividades
+																				// econômicas (principal e secundárias)
+						{
+							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 244]", "P");
+							mobiarioAtividadeServico.alterarMobiliarioAtividade(cadastroGeral.getCadastrogeral(),
+									rucGeneral.getIntIdRucGeneral());
+						} 
+						else if (pscProtEventoRfb.getPev_cod_evento() == 247) // 247 - Alteração de capital social
+						{
+							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 247]", "P");
+							contratoSocialServico.salvarContratoSocial(cadastroGeral.getCadastrogeral(),
+									rucGeneral.getIntIdRucGeneral());
+						}
+					}
+					rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
+					rucGeneral.setDtaGravacao(new Date());
+					rucGeneral.setStrStatusImportacao("G");
+					rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral - Finalizou]","P");
+					rucGeneralServico.salvarRucGeneral(rucGeneral);
+				} else {
+					rucGeneral.setStrStatusImportacao("N");
+					rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral - Nao cadastrou]", "P");
+					rucGeneralServico.salvarRucGeneral(rucGeneral);
+					intRetorno = 2;
+				}
+			}
+		} 
+		catch (Exception e) {
+			intRetorno = 9999;
+		}
+		// }
+
+		return intRetorno;
+	}
+}
