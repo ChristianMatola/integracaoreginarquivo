@@ -72,7 +72,7 @@ public class RucEstabServico {
 										? "0"
 										: eElement.getElementsByTagName("RES_TGE_VCOND_USO").item(0)
 												.getTextContent())));
-String xxx = eElement.getElementsByTagName("RES_AREA").item(0).getTextContent();
+//String xxx = eElement.getElementsByTagName("RES_AREA").item(0).getTextContent();
 				rucEstab.setRes_area(new BigDecimal((eElement.getElementsByTagName("RES_AREA").getLength() == 0
 						|| (eElement.getElementsByTagName("RES_AREA").getLength() > 0
 								& eElement.getElementsByTagName("RES_AREA").item(0).getTextContent().equals("")) ? "0"

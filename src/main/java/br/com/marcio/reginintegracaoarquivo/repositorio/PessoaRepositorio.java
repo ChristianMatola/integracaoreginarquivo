@@ -22,7 +22,7 @@ public interface PessoaRepositorio extends JpaRepository<Pessoa, BigDecimal>
 	@Query(value="select p.*"
 			+ "    from aise.pessoa as p "
 			+ " inner join aise.tribcadastrogeral as c on(c.pessoa = p.pessoa)"
-			+ " where c.cadastrogeral = ?1", nativeQuery=true)
+			+ " where c.cadastrogeral = ?1 and c.tipocadastro = 2", nativeQuery=true)
 	Pessoa findPessoaByCadastrogeral(BigDecimal cadastrogeral);
 	
 	@Query(value="select max(p.decPessoa) from Pessoa p")

@@ -181,7 +181,6 @@ public class CadastroMobiliario
 	@Column(name="tribcadastrogeral_idkey", columnDefinition="numeric(15,0)")
 	private BigDecimal tribcadastrogeral_idkey;
 	                   
-	
 	@Column(name="graurisco", columnDefinition="character(1)")
 	private String graurisco;
 	

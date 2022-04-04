@@ -20,6 +20,7 @@ import lombok.ToString;
 
 @Entity
 @Table(name="arquivos", schema="integracaoregin")
+
 @Getter @Setter @ToString @EqualsAndHashCode
 public class Arquivo {
 	@Id

@@ -192,6 +192,7 @@ public class ProcessaDadosServico {
 				rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral]", "P");
 				rucGeneralServico.salvarRucGeneral(rucGeneral);
+				processaAlteracoes(rucGeneral, lstPscProtEventoRfb, rucEstab, intForcar);
 			} else {
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Alteracao Cadastro]", "P");
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Obtem CadastroGeral]", "P");
@@ -212,7 +213,8 @@ public class ProcessaDadosServico {
 							// informacoes
 							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 202]", "P");
 							pessoaServico.processaCadastroPessoa(rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral()), intForcar);
-							contratoSocialPessoaServico.alterarContratoSocialPessoa(rucGeneral.getIntIdRucGeneral(),
+							contratoSocialPessoaServico.alterarContratoSocialPessoa(
+									rucGeneral.getIntIdRucGeneral(),
 									cadastroGeral.getCadastrogeral());
 						} 
 						else if (pscProtEventoRfb.getPev_cod_evento() == 203) // 203 - Exclusão do título do
@@ -280,6 +282,93 @@ public class ProcessaDadosServico {
 		}
 		// }
 
+		return intRetorno;
+	}
+	
+	private Integer processaAlteracoes(RucGeneral rucGeneral, List<PscProtEventoRfb> lstPscProtEventoRfb, RucEstab rucEstab, Integer intForcar) {
+		CadastroGeral cadastroGeral = cadastroGeralServico.obtemCadastroGeralUnico(rucGeneral.getRgecgccpf().trim());
+
+		Integer intRetorno = 0;
+		if (cadastroGeral != null) {
+			//Utilidade.geraArquivo(
+			//		Calendar.getInstance().getTime() + " ProcessamentoDados [CadastroGeral Encontrado]", "P");
+			//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Obtem Pessoa]", "P");
+			Pessoa pessoa = pessoaServico.obtemPessoa(cadastroGeral.getPessoa());
+
+			for (Iterator iterator = lstPscProtEventoRfb.iterator(); iterator.hasNext();) {
+				PscProtEventoRfb pscProtEventoRfb = (PscProtEventoRfb) iterator.next();
+
+				if (pscProtEventoRfb.getPev_cod_evento() == 202) // 202 - Alteração da pessoa física responsável
+																	// perante o CNPJ
+				{// Aqui ver uma forma de sempre incluir um novo contrato social com as novas
+					// informacoes
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 202]", "P");
+					pessoaServico.processaCadastroPessoa(rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral()), intForcar);
+					contratoSocialPessoaServico.alterarContratoSocialPessoa(
+							rucGeneral.getIntIdRucGeneral(),
+							cadastroGeral.getCadastrogeral());
+				} 
+				else if (pscProtEventoRfb.getPev_cod_evento() == 203) // 203 - Exclusão do título do
+																		// estabelecimento (nome de fantasia)
+				{
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 203]", "P");
+					pessoa.setStrNomeFantasiaPessoa("");
+					pessoaServico.salvarPessoa(pessoa);
+				} 
+				else if (pscProtEventoRfb.getPev_cod_evento() == 211) // Alteração de endereço dentro do mesmo
+																		// município
+				{
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 211]", "P");
+					RucProf rucProf = rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral(),
+							                                      rucGeneral.getRgecgccpf());
+					pessoaEnderecoServico.alterarPessoaEndereco(pessoa.getDecPessoa(), rucEstab);
+				} 
+				else if (pscProtEventoRfb.getPev_cod_evento() == 220) // 220 - Alteração do nome empresarial
+																		// (firma ou denominação)
+				{
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 220]", "P");
+					pessoa.setStrNomePessoa(rucGeneral.getRgenomb());
+					pessoaServico.salvarPessoa(pessoa);
+				} 
+				else if (pscProtEventoRfb.getPev_cod_evento() == 225) // 225 - Alteração da natureza jurídica
+				{
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 225]", "P");
+					CadastroMobiliario cadastroMobiliario = cadastroMobiliarioServico
+							.obtemCadastroMobiliario(cadastroGeral.getCadastrogeral());
+					RucComp rucComp = rucCompServico.obtemRucComp(rucGeneral.getIntIdRucGeneral());
+					cadastroMobiliario.setIdnaturezajuridica(new BigDecimal(rucComp.getRco_tnc_cod_natur()));
+					cadastroMobiliarioServico.salvarCadastroMobiliario(cadastroMobiliario);
+				} 
+				else if (pscProtEventoRfb.getPev_cod_evento() == 244) // 244 - Alteração de atividades
+																		// econômicas (principal e secundárias)
+				{
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 244]", "P");
+					mobiarioAtividadeServico.alterarMobiliarioAtividade(cadastroGeral.getCadastrogeral(),
+							rucGeneral.getIntIdRucGeneral());
+				} 
+				else if (pscProtEventoRfb.getPev_cod_evento() == 247) // 247 - Alteração de capital social
+				{
+					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 247]", "P");
+					
+					contratoSocialServico.salvarContratoSocialAlteraCaptalSocial(
+							cadastroGeral.getCadastrogeral(),
+							rucGeneral.getIntIdRucGeneral());
+				}
+			}
+			rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
+			rucGeneral.setDtaGravacao(new Date());
+			rucGeneral.setStrStatusImportacao("G");
+			rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
+			//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral - Finalizou]","P");
+			rucGeneralServico.salvarRucGeneral(rucGeneral);
+		} else {
+			rucGeneral.setStrStatusImportacao("N");
+			rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
+			//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral - Nao cadastrou]", "P");
+			rucGeneralServico.salvarRucGeneral(rucGeneral);
+			intRetorno = 2;
+		}
+		
 		return intRetorno;
 	}
 }

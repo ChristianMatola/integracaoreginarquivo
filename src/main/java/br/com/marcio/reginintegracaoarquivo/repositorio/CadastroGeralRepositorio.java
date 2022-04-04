@@ -1,6 +1,7 @@
 package br.com.marcio.reginintegracaoarquivo.repositorio;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -77,6 +78,77 @@ public interface CadastroGeralRepositorio extends JpaRepository<CadastroGeral, B
 	
 	BigDecimal findCadastroGeraisByPessoa(BigDecimal pessoa);
 	
+
+	@Query(value="select  tg.* " + 
+			"  from aise.pessoa as pessoa      " + 
+			"  inner join aise.tribcadastrogeral               as tg on(tg.pessoa = pessoa.pessoa) " + 
+			"  left outer join aise.tribmobiliarioregimefiscal as regime on(regime.tipocadastro = tg.tipocadastro " + 
+			"                                                           and regime.cadastrogeral = tg.cadastrogeral) " + 
+			"  left outer join aise.tribcadastromobiliario        cadmob on(cadmob.tipocadastro = tg.tipocadastro and cadmob.cadastrogeral = tg.cadastrogeral) " + 
+			"  left outer join aise.tribdocumento td ON (td.tipocadastro = tg.tipocadastro " + 
+			"                                        AND td.cadastrogeral = tg.cadastrogeral) " + 
+			"  inner join aise.tribmobiliariosituacao  as sitAtiv on(sitAtiv.tipocadastro = tg.tipocadastro and sitAtiv.cadastrogeral = tg.cadastrogeral) " + 
+			"  where td.documento = (select max(documento) " +
+			"                          from aise.tribdocumento as t " +
+		    "                         where t.tipocadastro = tg.tipocadastro " +
+		    "                           and t.cadastrogeral = tg.cadastrogeral) " + 
+			"                           and sitAtiv.sequencia = (select max(sequencia) " +
+			"                                                      from aise.tribmobiliariosituacao xx " + 
+			"                                                     where xx.tipocadastro = tg.tipocadastro " + 
+			"                                                       and xx.cadastrogeral = tg.cadastrogeral) " + 
+			"    and tg.tipocadastro = 2   " + 
+			"    and sitAtiv.situacaomobiliario = 1 " + 
+			"    and td.tipodocumento = 8 " + 
+			"    and (td.codigovalidacao is not null or td.codigovalidacao <> '') " +
+		    "    and tg.cadastrogeral = ?", nativeQuery=true) 
+		    CadastroGeral obtemCadastroGeralAlvaraCodigo(BigDecimal codigo);
+	
+	@Query(value="select  tg.* " + 
+			"  from aise.pessoa as pessoa      " + 
+			"  inner join aise.tribcadastrogeral               as tg on(tg.pessoa = pessoa.pessoa) " + 
+			"  left outer join aise.tribmobiliarioregimefiscal as regime on(regime.tipocadastro = tg.tipocadastro " + 
+			"                                                           and regime.cadastrogeral = tg.cadastrogeral) " + 
+			"  left outer join aise.tribcadastromobiliario        cadmob on(cadmob.tipocadastro = tg.tipocadastro and cadmob.cadastrogeral = tg.cadastrogeral) " + 
+			"  left outer join aise.tribdocumento td ON (td.tipocadastro = tg.tipocadastro " + 
+			"                                        AND td.cadastrogeral = tg.cadastrogeral) " + 
+			"  inner join aise.tribmobiliariosituacao  as sitAtiv on(sitAtiv.tipocadastro = tg.tipocadastro and sitAtiv.cadastrogeral = tg.cadastrogeral) " + 
+			"  where td.documento = (select max(documento) " +
+			"                          from aise.tribdocumento as t " +
+			"                         where t.tipocadastro = tg.tipocadastro " +
+			"                           and t.cadastrogeral = tg.cadastrogeral) " + 
+			"                           and sitAtiv.sequencia = (select max(sequencia) " +
+			"                                                      from aise.tribmobiliariosituacao xx " + 
+			"                                                     where xx.tipocadastro = tg.tipocadastro " + 
+			"                                                       and xx.cadastrogeral = tg.cadastrogeral) " + 
+			"    and tg.tipocadastro = 2   " + 
+			"    and sitAtiv.situacaomobiliario = 1 " + 
+			"    and td.tipodocumento = 8 " + 
+			"    and (td.codigovalidacao is not null or td.codigovalidacao <> '') " +
+			"    and pessoa.cnpj_cpf = ? ", nativeQuery=true) 
+	List<CadastroGeral> obtemCadastroGeralAlvaraCnpj(String strCnpj);
+	@Query(value="select  tg.* " + 
+			"  from aise.pessoa as pessoa      " + 
+			"  inner join aise.tribcadastrogeral               as tg on(tg.pessoa = pessoa.pessoa) " + 
+			"  left outer join aise.tribmobiliarioregimefiscal as regime on(regime.tipocadastro = tg.tipocadastro " + 
+			"                                                           and regime.cadastrogeral = tg.cadastrogeral) " + 
+			"  left outer join aise.tribcadastromobiliario        cadmob on(cadmob.tipocadastro = tg.tipocadastro and cadmob.cadastrogeral = tg.cadastrogeral) " + 
+			"  left outer join aise.tribdocumento td ON (td.tipocadastro = tg.tipocadastro " + 
+			"                                        AND td.cadastrogeral = tg.cadastrogeral) " + 
+			"  inner join aise.tribmobiliariosituacao  as sitAtiv on(sitAtiv.tipocadastro = tg.tipocadastro and sitAtiv.cadastrogeral = tg.cadastrogeral) " + 
+			"  where td.documento = (select max(documento) " +
+			"                          from aise.tribdocumento as t " +
+			"                         where t.tipocadastro = tg.tipocadastro " +
+			"                           and t.cadastrogeral = tg.cadastrogeral) " + 
+			"                           and sitAtiv.sequencia = (select max(sequencia) " +
+			"                                                      from aise.tribmobiliariosituacao xx " + 
+			"                                                     where xx.tipocadastro = tg.tipocadastro " + 
+			"                                                       and xx.cadastrogeral = tg.cadastrogeral) " + 
+			"    and tg.tipocadastro = 2   " + 
+			"    and sitAtiv.situacaomobiliario = 1 " + 
+			"    and td.tipodocumento = 8 " + 
+			"    and (td.codigovalidacao is not null or td.codigovalidacao <> '') " +
+			"    and td.codigovalidacao = ? ", nativeQuery=true) 
+	List<CadastroGeral> obtemCadastroGeralAlvaraAutenticacao(String strAutenticacao);
 	
 	
 	

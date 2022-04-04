@@ -99,7 +99,6 @@ public class MobiliarioAtividadeServico {
 		{
 			RucActvEcon lista = (RucActvEcon) iterator.next();
 			
-			
 			//Verifica se a atividade existe no cadastro
 			Integer intAtividadeExiste = atividadeService.verificaAtividadeExiste(new BigDecimal(lista.getRae_tae_cod_actvd()));
 			if (intAtividadeExiste == 0)

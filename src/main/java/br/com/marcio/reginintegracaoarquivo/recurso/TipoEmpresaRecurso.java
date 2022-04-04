@@ -15,10 +15,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.marcio.reginintegracaoarquivo.modelo.TipoContribuinte;
 import br.com.marcio.reginintegracaoarquivo.modelo.TipoEmpresa;
 import br.com.marcio.reginintegracaoarquivo.security.response.Response;
 import br.com.marcio.reginintegracaoarquivo.servico.TipoEmpresaServico;
+
+
 
 @RestController
 @CrossOrigin(origins = "*")

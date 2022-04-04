@@ -1,4 +1,8 @@
-﻿delete from integracaoregin.ruc_relat_prof;
+﻿select * from aise.tribcontratosocialpessoa where idkey = 20116
+select * from aise.tribcadastrogeral limit 1
+select * from aise.enderecopessoa e where pessoa = 150015
+
+delete from integracaoregin.ruc_relat_prof;
 delete from integracaoregin.ruc_prof;
 delete from integracaoregin.ruc_comp;
 delete from integracaoregin.ruc_estab;
@@ -36,27 +40,29 @@ select cadastromo0_.cadastrogeral as cadastro1_10_, cadastromo0_.tipocadastro as
 select * from aise.bairro where bairro = 1143
 select * from aise.tribcadastrogeral where cadastrogeral = 80042236
 select NEXTVAL('aise.S_TRIBCADASTROGERAL_ID');
+select * from aise.pessoa where cnpj_cpf = '17023758000148'
+select * from aise.tribcadastrogeral where pessoa = 150015
 
 
-delete from aise.tribcontratosocialpessoa where cadastrogeral = 80042270;
-delete from aise.tribcontratosocial where cadastrogeral = 80042270;
-delete from aise.tribmobiliarioatividade where cadastrogeral = 80042270;
-delete from aise.tribmobiliariocnae where cadastrogeral = 80042270;
-delete from aise.tribmobiliariosituacao where cadastrogeral = 80042270;
-delete from aise.tribcadastromobiliario where cadastrogeral = 80042270;
-delete from aise.tribcadastrogeral where cadastrogeral = 80042270;
+delete from aise.tribcontratosocialpessoa where cadastrogeral = 80042620;
+delete from aise.tribcontratosocial where cadastrogeral = 80042620;
+delete from aise.tribmobiliarioatividade where cadastrogeral = 80042620;
+delete from aise.tribmobiliariocnae where cadastrogeral = 80042620;
+delete from aise.tribmobiliariosituacao where cadastrogeral = 80042620;
+delete from aise.tribcadastromobiliario where cadastrogeral = 80042620;
+delete from aise.tribcadastrogeral where cadastrogeral = 80042620;
 
 --select * from integracaoregin.ruc_general as a where a.rge_pra_protocolo = '8920215320018';
 
-delete from integracaoregin.ruc_relat_prof as a where a.rrp_rge_pra_protocolo = '0020210672480';
-delete from integracaoregin.ruc_prof as a where a.rpr_rge_pra_protocolo = '0020210672480';
-delete from integracaoregin.ruc_comp as a where a.rco_rge_pra_protocolo = '0020210672480';
-delete from integracaoregin.ruc_estab as a where a.res_rge_pra_protocolo = '0020210672480';
-delete from integracaoregin.ruc_actv_econ as a where a.rae_rge_pra_protocolo = '0020210672480';
+delete from integracaoregin.ruc_relat_prof as a where a.rrp_rge_pra_protocolo = '0020216547873';
+delete from integracaoregin.ruc_prof as a where a.rpr_rge_pra_protocolo = '0020216547873';
+delete from integracaoregin.ruc_comp as a where a.rco_rge_pra_protocolo = '0020216547873';
+delete from integracaoregin.ruc_estab as a where a.res_rge_pra_protocolo = '0020216547873';
+delete from integracaoregin.ruc_actv_econ as a where a.rae_rge_pra_protocolo = '0020216547873';
 delete from integracaoregin.tab_actv_econ as a where not exists(select 1 from integracaoregin.ruc_actv_econ as b where
 b.id_rucgeneral = a.id_rucgeneral);
 delete from integracaoregin.tab_inform_Extra_junta as a where not exists(select 1 from integracaoregin.ruc_actv_econ as b where
 b.id_rucgeneral = a.id_rucgeneral);
-delete from integracaoregin.psc_prot_evento_rfb as a where a.pev_pro_protocolo  = '0020210672480';
-delete from integracaoregin.ruc_general as a where a.rge_pra_protocolo = '0020210672480';
-delete from integracaoregin.arquivos as a where nome_arquivo like '%0020210672480%';
+delete from integracaoregin.psc_prot_evento_rfb as a where a.pev_pro_protocolo  = '0020216547873';
+delete from integracaoregin.ruc_general as a where a.rge_pra_protocolo = '0020216547873';
+delete from integracaoregin.arquivos as a where nome_arquivo like '%0020216547873%';

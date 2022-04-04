@@ -11,4 +11,5 @@ public interface CadastroMobiliarioRepositorio extends JpaRepository<CadastroMob
 {
 	@Query("select c from CadastroMobiliario as c where cadastrogeral = ?1")
 	CadastroMobiliario findCadastroMobiliarioCodigo(BigDecimal decIdCadastro);
+	
 }

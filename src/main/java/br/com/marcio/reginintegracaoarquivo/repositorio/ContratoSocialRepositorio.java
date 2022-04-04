@@ -14,7 +14,12 @@ public interface ContratoSocialRepositorio extends JpaRepository<ContratoSocial,
 	@Query(value="select max(tribcadastromobiliario_idkey) + 1 from aise.tribcontratosocial", nativeQuery=true)
 	Integer obtemIdkeyCadastro();
 	
-	@Query("select cs from ContratoSocial as cs where cadastrogeral = ?1 ")
+	@Query(value="select cs.* "
+			   + "  from aise.tribcontratosocial as cs "
+			   + " where tipocadastro = 2 and cadastrogeral = ?1 "
+			   + "   and cs.idkey = (select max(x.idkey) "
+			   + "                     from aise.tribcontratosocial as x"
+			   + "                    where x.tipocadastro = 2 and x.cadastrogeral = cs.cadastrogeral)", nativeQuery=true)
 	ContratoSocial findContratoSocialCadastroGeral(BigDecimal idCadastroGeral);
 	
 	@Query(value="select nextval('aise.s26tribcontratosocialpessoa')", nativeQuery=true)

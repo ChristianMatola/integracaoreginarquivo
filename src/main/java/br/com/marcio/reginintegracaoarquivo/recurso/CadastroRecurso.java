@@ -1,6 +1,13 @@
 package br.com.marcio.reginintegracaoarquivo.recurso;
 
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
+
+import javax.servlet.http.HttpServletResponse;
+import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,8 +18,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.marcio.reginintegracaoarquivo.modelo.dto.CadastroAlvaraWebDto;
 import br.com.marcio.reginintegracaoarquivo.security.response.Response;
+import br.com.marcio.reginintegracaoarquivo.servico.CadastroGeralServico;
 import br.com.marcio.reginintegracaoarquivo.servico.ProcessaDadosServico;
+import net.sf.jasperreports.engine.JRException;
 
 @RestController 
 @CrossOrigin(origins = "*")
@@ -21,6 +31,9 @@ public class CadastroRecurso {
 	
 	@Autowired
 	ProcessaDadosServico processaDadosServico;
+	
+
+	
 	
 	@GetMapping(value = "/cadastrar/{protocolo}")
 	public ResponseEntity<Response> salvarCadastro(@PathVariable("protocolo") String protocolo)
@@ -44,4 +57,5 @@ public class CadastroRecurso {
 		
 		return ResponseEntity.status(HttpStatus.OK).body(resp);
 	}
+	
 }

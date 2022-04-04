@@ -9,6 +9,8 @@ import javax.persistence.Id;
 import javax.persistence.IdClass;
 import javax.persistence.Table;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,6 +18,7 @@ import lombok.ToString;
 
 @Entity
 @Table(name="tribcontratosocialpessoa", schema="aise")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @IdClass(ContratoSocialPessoaPk.class)
 @Getter @Setter @EqualsAndHashCode @ToString
 public class ContratoSocialPessoa implements Serializable

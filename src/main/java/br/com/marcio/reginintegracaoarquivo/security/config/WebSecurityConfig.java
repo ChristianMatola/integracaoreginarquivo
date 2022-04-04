@@ -59,9 +59,10 @@ public class WebSecurityConfig  extends WebSecurityConfigurerAdapter {
         			 "/api/reginimportacaoarquivo/autenticar", 
         		     "/api/reginimportacaoarquivo/atualizar",
         		     "/api/reginimportacaoarquivo/arquivo/**",
-        		     "/api/reginimportacaoarquivo/cadastroelotech/**",
+        		     /*"/api/reginimportacaoarquivo/cadastroelotech/**",*/
         		     "/api/reginimportacaoarquivo/tipocontribuinte/**",
         		     "/api/reginimportacaoarquivo/tipoempresa/**",
+        		     "/api/reginimportacaoarquivo/alvaraweb/**",
         		     "/api/reginimportacaoarquivo/tipocontribuinte/**"
         		     ).permitAll().antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
         // must be an admin if trying to access admin area (authentication is also required here)

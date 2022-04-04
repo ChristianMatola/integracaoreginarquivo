@@ -1,11 +1,13 @@
 																																																																	package br.com.marcio.reginintegracaoarquivo.servico;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Iterator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 import br.com.marcio.reginintegracaoarquivo.modelo.RucRelatProf;
@@ -51,6 +53,7 @@ public class ContratoSocialPessoaServico {
 					
 		} catch (Exception e) {
 			Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ContratoSocialPessoa [SalvarContratoSocialPessoa] - " + e.getCause().getMessage(), "E");
+			System.out.println(e.getCause().getMessage());
 		}
 		return contratoSocialPessoa;
 	}
@@ -85,7 +88,13 @@ public class ContratoSocialPessoaServico {
 	public BigDecimal excluirCadastroSocialPessoa(BigDecimal idCadastroGeral)
 	{
 		try {
-			contratoSocialPessoaDao.deleteAll(contratoSocialPessoaDao.findContratoSociaoByCadastrogeral(idCadastroGeral));
+			List<ContratoSocialPessoa> lstCadastroSocialPessoa = contratoSocialPessoaDao.findContratoSociaoByCadastrogeral(idCadastroGeral);
+			for (ContratoSocialPessoa contratoSocialPessoa : lstCadastroSocialPessoa) {
+				contratoSocialPessoaDao.delete(contratoSocialPessoa);
+				contratoSocialPessoaDao.flush();
+			}
+			
+			//contratoSocialPessoaDao.deleteByCadastrogeral(idCadastroGeral);
 		} catch (Exception e) {
 			Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ContratoSocialPessoa [ExcluirCadastroSocialPessoa] - " + e.getCause().getMessage(), "E");
 		}
@@ -93,6 +102,7 @@ public class ContratoSocialPessoaServico {
 		return idCadastroGeral;
 	}
 	
+	@SuppressWarnings({ "unused", "unused" })
 	public void alterarContratoSocialPessoa(Integer intIdRucGeneral, BigDecimal idCadastroGeral)
 	{
 		List<RucRelatProf> lstRucRelatProf = rucRelatProfService.obtemRucRelatProf(intIdRucGeneral);
@@ -100,22 +110,39 @@ public class ContratoSocialPessoaServico {
 		idCadastroGeral = excluirCadastroSocialPessoa(idCadastroGeral);
 		
 		Integer intContador = 1;
-		for (Iterator iterator = lstRucRelatProf.iterator(); iterator.hasNext();) 
+		List<ContratoSocialPessoa> lstContratoSocialPessoa = new ArrayList<>();
+		try {
+			
+		for (Iterator<RucRelatProf> iterator = lstRucRelatProf.iterator(); iterator.hasNext();) 
 		{
 			RucRelatProf rucRelatProf = (RucRelatProf) iterator.next();
-			ContratoSocialPessoa contratoSocialPessoa = new ContratoSocialPessoa();
-			contratoSocialPessoa.setCadastrogeral(idCadastroGeral);
-			contratoSocialPessoa.setPessoa(pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa());
-			contratoSocialPessoa.setSequencia(new BigDecimal(intContador.toString()));
-			contratoSocialPessoa.setPercentualcapital(new BigDecimal((rucRelatProf.getRrp_porc_part()/100)));
-			contratoSocialPessoa.setResponsavel((intContador == 1 ? "S" : "N"));
-			contratoSocialPessoa.setTiposocio(new BigDecimal(tipoRepresentanteService.obtemTipoRepresentante(rucRelatProf.getRrp_tge_vtip_relac()).getIntTipoSocio().toString()));
-			contratoSocialPessoa.setIdsocioiss(new BigDecimal(obtemContratoSocialSequencial().toString()));
-			contratoSocialPessoa.setTribcontratosocial_idkey(contratoSocialService.obtemContratoSocial(idCadastroGeral).getIdkey());
-
-			System.out.println(contratoSocialPessoa.toString());
-			salvarContratoSocialPessoa(contratoSocialPessoa);
+			//Verifica se a atividade existe no cadastro
+			//Integer intTemCadastro = verficaExisteContratoSocial(idCadastroGeral, pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa());
+			//if (intTemCadastro == 0)
+			//{
+				
+				ContratoSocialPessoa contratoSocialPessoa = new ContratoSocialPessoa();
+				contratoSocialPessoa.setCadastrogeral(idCadastroGeral);
+				contratoSocialPessoa.setPessoa(pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa());
+				contratoSocialPessoa.setSequencia(new BigDecimal(intContador.toString()));
+				contratoSocialPessoa.setPercentualcapital(new BigDecimal((rucRelatProf.getRrp_porc_part()/100)));
+				contratoSocialPessoa.setResponsavel((intContador == 1 ? "S" : "N"));
+				contratoSocialPessoa.setTiposocio(new BigDecimal(tipoRepresentanteService.obtemTipoRepresentante(rucRelatProf.getRrp_tge_vtip_relac()).getIntTipoSocio().toString()));
+				contratoSocialPessoa.setIdsocioiss(new BigDecimal(obtemContratoSocialSequencial().toString()));
+				contratoSocialPessoa.setTribcontratosocial_idkey(contratoSocialService.obtemContratoSocial(idCadastroGeral).getIdkey());
+	
+				System.out.println(contratoSocialPessoa.toString());
+				lstContratoSocialPessoa.add(contratoSocialPessoa);
+			//}
 			intContador++;
 		}
+		contratoSocialPessoaDao.saveAll(lstContratoSocialPessoa);
+		} catch (ObjectOptimisticLockingFailureException e) {
+			System.out.println(e.getMessage());
+			contratoSocialPessoaDao.saveAll(lstContratoSocialPessoa);
+			System.out.println(e.getMessage());
+		}
+
+		//salvarContratoSocialPessoa(contratoSocialPessoa);
 	}
 }
