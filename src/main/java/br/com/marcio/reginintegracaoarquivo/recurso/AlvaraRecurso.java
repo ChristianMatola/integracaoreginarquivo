@@ -25,7 +25,7 @@ import net.sf.jasperreports.engine.JRException;
 
 @RestController
 @CrossOrigin(origins = "*")
-@RequestMapping(value = "api/reginimportacaoarquivo/alvaraweb")
+@RequestMapping(value = "api/descontinuado/alvaraweb")
 public class AlvaraRecurso {
 
 	@Autowired
