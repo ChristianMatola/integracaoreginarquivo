@@ -6,6 +6,7 @@ import java.util.Calendar;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import br.com.marcio.reginintegracaoarquivo.modelo.RucComp;
 import br.com.marcio.reginintegracaoarquivo.modelo.RucGeneral;
 import br.com.marcio.reginintegracaoarquivo.modelo.TipoEmpresa;
 import br.com.marcio.reginintegracaoarquivo.modelo.elotech.CadastroGeral;
@@ -44,7 +45,7 @@ public class CadastroMobiliarioServico {
 		return cadastroMobiliarioDao.findCadastroMobiliarioCodigo(decIdCadastro);
 	}
 
-	public CadastroMobiliario salvarCadastroMobiliario(CadastroGeral cadastroGeral, RucGeneral rucGeneral, BigDecimal bigDecimal) {
+	public CadastroMobiliario salvarCadastroMobiliario(CadastroGeral cadastroGeral, RucGeneral rucGeneral, BigDecimal bigDecimal, RucComp rucComp) {
 		CadastroMobiliario cadVerifica = obtemCadastroMobiliario(cadastroGeral.getCadastrogeral());
 		CadastroMobiliario cadastroMobiliario = new CadastroMobiliario();
 		try {
@@ -66,7 +67,7 @@ public class CadastroMobiliarioServico {
 						new BigDecimal(tipoContribuinteAise.toString()), // pessoamobiliario
 						null, // categoriamobiliario
 						new BigDecimal(tipoPessoaAise), // classificacaomobiliario
-						new BigDecimal(tipoEmpresaAise), // idnaturezajuridica
+						new BigDecimal(rucComp.getRco_tnc_cod_natur()), // idnaturezajuridica - Alterado 20/09/2022
 						new BigDecimal(bigDecimal.toString()), // areaconstruida
 						cadastroGeral.getIdkey()
 						); 

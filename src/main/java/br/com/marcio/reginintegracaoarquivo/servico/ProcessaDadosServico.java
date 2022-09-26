@@ -131,6 +131,8 @@ public class ProcessaDadosServico {
 		//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [RucEstab - ObtemRucEstab]", "P");
 		RucEstab rucEstab = rucEstabServico.obtemRucEstab(rucGeneral.getIntIdRucGeneral());
 		// ------------
+		
+		RucComp rucComp = rucCompServico.obtemRucComp(rucGeneral.getIntIdRucGeneral());
 
 		try {
 
@@ -151,7 +153,7 @@ public class ProcessaDadosServico {
 
 				Utilidade.geraArquivo(
 						Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroMobiliario]", "P");
-				cadastroMobiliarioServico.salvarCadastroMobiliario(cadastroGeral, rucGeneral, rucEstab.getRes_area());
+				cadastroMobiliarioServico.salvarCadastroMobiliario(cadastroGeral, rucGeneral, rucEstab.getRes_area(), rucComp);
 
 				Utilidade.geraArquivo(
 						Calendar.getInstance().getTime() + " ProcessamentoDados [Salva SituacaoMobiliario]", "P");
@@ -244,7 +246,7 @@ public class ProcessaDadosServico {
 							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 225]", "P");
 							CadastroMobiliario cadastroMobiliario = cadastroMobiliarioServico
 									.obtemCadastroMobiliario(cadastroGeral.getCadastrogeral());
-							RucComp rucComp = rucCompServico.obtemRucComp(rucGeneral.getIntIdRucGeneral());
+							rucComp = rucCompServico.obtemRucComp(rucGeneral.getIntIdRucGeneral());
 							cadastroMobiliario.setIdnaturezajuridica(new BigDecimal(rucComp.getRco_tnc_cod_natur()));
 							cadastroMobiliarioServico.salvarCadastroMobiliario(cadastroMobiliario);
 						} 

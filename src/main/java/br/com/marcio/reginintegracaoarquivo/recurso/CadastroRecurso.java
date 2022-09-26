@@ -31,10 +31,7 @@ public class CadastroRecurso {
 	
 	@Autowired
 	ProcessaDadosServico processaDadosServico;
-	
 
-	
-	
 	@GetMapping(value = "/cadastrar/{protocolo}")
 	public ResponseEntity<Response> salvarCadastro(@PathVariable("protocolo") String protocolo)
 	{
