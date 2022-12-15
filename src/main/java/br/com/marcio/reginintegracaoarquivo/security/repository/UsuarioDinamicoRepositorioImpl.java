@@ -19,10 +19,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
-import br.com.marcio.reginintegracaoarquivo.modelo.FiltroPesquisaGeral;
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.FiltroPesquisaGeral;
+import br.com.marcio.reginintegracaoarquivo.padrao.servico.RucGeneralServico;
 import br.com.marcio.reginintegracaoarquivo.security.enumerator.UsuarioEnum;
 import br.com.marcio.reginintegracaoarquivo.security.model.Usuario;
-import br.com.marcio.reginintegracaoarquivo.servico.RucGeneralServico;
 
 public class UsuarioDinamicoRepositorioImpl implements UsuarioDinamicoRepositorio {
 

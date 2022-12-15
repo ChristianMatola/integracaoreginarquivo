@@ -5,6 +5,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import lombok.EqualsAndHashCode;
@@ -18,7 +19,14 @@ import lombok.ToString;
 public class Usuario {
 	
 	@Id
-	@GeneratedValue(strategy=GenerationType.TABLE)
+	@SequenceGenerator(
+			name="usuarioSeq", 
+			sequenceName="usuarios_id_usuario_seq", 
+			allocationSize = 1,
+			schema = "integracaoregin")
+	@GeneratedValue(
+			strategy=GenerationType.SEQUENCE, 
+            generator = "usuarioSeq")
 	@Column(name="id_usuario", columnDefinition="serial", unique=true, nullable=false)
 	private Integer intIdUsuario;
 	

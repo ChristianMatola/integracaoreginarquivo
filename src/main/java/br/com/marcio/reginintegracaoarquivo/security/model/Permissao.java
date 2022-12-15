@@ -5,6 +5,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 
 import lombok.Getter;
@@ -18,7 +19,14 @@ import lombok.Setter;
 public class Permissao 
 {
 	@Id
-	@GeneratedValue(strategy=GenerationType.SEQUENCE)
+	@SequenceGenerator(
+			name="permissaoSeq", 
+			sequenceName="permissoes_id_permissao_seq", 
+			allocationSize = 1,
+			schema = "integracaoregin")
+	@GeneratedValue(
+			strategy=GenerationType.SEQUENCE, 
+            generator = "permissaoSeq")
 	@Column(name="id_permissao", columnDefinition="serial", unique=true, nullable=false)
 	private Integer intIdPermissao;
 	

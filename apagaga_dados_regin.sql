@@ -1,4 +1,9 @@
-﻿select * from aise.tribcontratosocialpessoa where idkey = 20116
+﻿select * from AISE.tribcadastrogeral t where cadastrogeral = 152548
+
+select * from aise.tipologradouro t 
+select * from aise.logradouro l where tipologradouro = null
+
+select * from aise.tribcontratosocialpessoa where idkey = 20116
 select * from aise.tribcadastrogeral limit 1
 select * from aise.enderecopessoa e where pessoa = 150015
 
@@ -6,7 +11,7 @@ delete from integracaoregin.ruc_relat_prof;
 delete from integracaoregin.ruc_prof;
 delete from integracaoregin.ruc_comp;
 delete from integracaoregin.ruc_estab;
-delete from integracaoregin.ruc_actv_econ;
+delete from integracaoregin.ruc_actv_econ;7
 delete from integracaoregin.tab_actv_econ;
 delete from integracaoregin.tab_inform_Extra_junta;
 delete from integracaoregin.psc_prot_evento_rfb;
@@ -45,26 +50,87 @@ select * from aise.pessoa where cnpj_cpf = '17023758000148'
 select * from integracaoregin.ruc_estab re where re.res_rge_pra_protocolo = '0902827907'
 select * from aise.tribcadastrogeral where pessoa = 150015
 
+select * from aise.modulo m 
 
-delete from aise.tribcontratosocialpessoa where cadastrogeral = 80042620;
-delete from aise.tribcontratosocial where cadastrogeral = 80042620;
-delete from aise.tribmobiliarioatividade where cadastrogeral = 80042620;
-delete from aise.tribmobiliariocnae where cadastrogeral = 80042620;
-delete from aise.tribmobiliariosituacao where cadastrogeral = 80042620;
-delete from aise.tribcadastromobiliario where cadastrogeral = 80042620;
-delete from aise.tribcadastrogeral where cadastrogeral = 80042620;
+select * from aise.pessoa where pessoa = 1000000020
+
+select * 
+			    from aise.tribcadastrogeral inner join 
+			aise.pessoa on(pessoa.pessoa = tribcadastrogeral.pessoa) 
+			where trim(pessoa.cnpj_cpf) = '21504649000110' 
+			and tribcadastrogeral.tipocadastro = 2
 
 --select * from integracaoregin.ruc_general as a where a.rge_pra_protocolo = '8920215320018';
+select * from integracaoregin.arquivos a2 
+select * from aise.tribproprietario where tipocadastro = 2 and cadastrogeral = 152558
+alter table aise.tribproprietario  enable trigger all
+select * from aise.tribproprietariohistory where tipocadastro = 2 and cadastrogeral = 152558
 
-delete from integracaoregin.ruc_relat_prof as a where a.rrp_rge_pra_protocolo = '0902827907';
-delete from integracaoregin.ruc_prof as a where a.rpr_rge_pra_protocolo = '0902827907';
-delete from integracaoregin.ruc_comp as a where a.rco_rge_pra_protocolo = '0902827907';
-delete from integracaoregin.ruc_estab as a where a.res_rge_pra_protocolo = '0902827907';
-delete from integracaoregin.ruc_actv_econ as a where a.rae_rge_pra_protocolo = '0902827907';
-delete from integracaoregin.tab_actv_econ as a where not exists(select 1 from integracaoregin.ruc_actv_econ as b where
-b.id_rucgeneral = a.id_rucgeneral);
-delete from integracaoregin.tab_inform_Extra_junta as a where not exists(select 1 from integracaoregin.ruc_actv_econ as b where
-b.id_rucgeneral = a.id_rucgeneral);
-delete from integracaoregin.psc_prot_evento_rfb as a where a.pev_pro_protocolo  = '0902827907';
-delete from integracaoregin.ruc_general as a where a.rge_pra_protocolo = '0902827907';
-delete from integracaoregin.arquivos as a where nome_arquivo like '%0902827907%';
+select * from aise.logradouro l where descricao = '10R GREGORIO PINTO' and cidade = 3243
+select l from aise.Logradouro l where l.descricao like '%10R GREGORIO PINTO%' and l.Cidade = 3243 order by l.Logradouro desc
+select * from aise.tribcadastromobiliario t 
+select integracaoregin.apagaimportacao(152558, '0020227792246');
+CREATE OR REPLACE FUNCTION integracaoregin.apagaimportacao(cod integer, prot varchar)
+ RETURNS void 
+ LANGUAGE plpgsql
+AS $function$
+begin
+	delete from aise.enderecopessoa e where pessoa in(select pessoa from aise.tribcontratosocialpessoa where cadastrogeral = cod);
+	delete from aise.contatopessoa e where pessoa in(select pessoa from aise.tribcontratosocialpessoa where cadastrogeral = cod);
+	delete from aise.bancopessoa e where pessoa in(select pessoa from aise.tribcontratosocialpessoa where cadastrogeral = cod);
+	create table public.xxxpessoa as select pessoa from aise.tribcontratosocialpessoa where cadastrogeral = cod;
+	delete from aise.tribcontratosocialpessoa where cadastrogeral = cod;
+	--delete from aise.pessoa where pessoa in(select pessoa from public.xxxpessoa);
+	drop table public.xxxpessoa;
+	delete from aise.tribcontratosocial where cadastrogeral = cod;
+	delete from aise.tribmobiliarioatividade where cadastrogeral = cod;
+	delete from aise.tribmobiliariocnae where cadastrogeral = cod;
+	delete from aise.tribmobiliariosituacao where cadastrogeral = cod;
+	delete from aise.tribcadastromobiliario where cadastrogeral = cod;
+	delete from aise.tribcadastrogeralisencao where cadastrogeral = cod;
+	delete from aise.tribcadastrogeral where tipocadastro = 2 and cadastrogeral = cod;
+	
+	
+	delete from integracaoregin.ruc_relat_prof as a where a.rrp_rge_pra_protocolo = prot;
+	delete from integracaoregin.ruc_prof as a where a.rpr_rge_pra_protocolo = prot;
+	delete from integracaoregin.ruc_comp as a where a.rco_rge_pra_protocolo = prot;
+	delete from integracaoregin.ruc_estab as a where a.res_rge_pra_protocolo = prot;
+	delete from integracaoregin.ruc_actv_econ as a where a.rae_rge_pra_protocolo = prot;
+	delete from integracaoregin.tab_actv_econ as a where not exists(select 1 from integracaoregin.ruc_actv_econ as b where
+	b.id_rucgeneral = a.id_rucgeneral);
+	delete from integracaoregin.tab_inform_Extra_junta as a where not exists(select 1 from integracaoregin.ruc_actv_econ as b where
+	b.id_rucgeneral = a.id_rucgeneral);
+	delete from integracaoregin.psc_prot_evento_rfb as a where a.pev_pro_protocolo  = prot;
+	delete from integracaoregin.ruc_general as a where a.rge_pra_protocolo = prot;
+	delete from integracaoregin.arquivos as a where nome_arquivo like '%'|| prot || '%';  
+end;
+$function$
+;
+
+
+select integracaoregin.apagaimportacaoregin('0020228045398')
+CREATE OR REPLACE FUNCTION integracaoregin.apagaimportacaoregin(prot varchar)
+ RETURNS varchar(1) 
+ LANGUAGE plpgsql
+AS $function$
+begin	
+	delete from integracaoregin.ruc_relat_prof as a where a.rrp_rge_pra_protocolo = prot;
+	delete from integracaoregin.ruc_prof as a where a.rpr_rge_pra_protocolo = prot;
+	delete from integracaoregin.ruc_comp as a where a.rco_rge_pra_protocolo = prot;
+	delete from integracaoregin.ruc_estab as a where a.res_rge_pra_protocolo = prot;
+	delete from integracaoregin.ruc_actv_econ as a where a.rae_rge_pra_protocolo = prot;
+	delete from integracaoregin.tab_actv_econ as a where not exists(select 1 from integracaoregin.ruc_actv_econ as b where b.id_rucgeneral = a.id_rucgeneral);
+	delete from integracaoregin.tab_inform_Extra_junta as a where not exists(select 1 from integracaoregin.ruc_actv_econ as b where b.id_rucgeneral = a.id_rucgeneral);
+	delete from integracaoregin.psc_prot_evento_rfb as a where a.pev_pro_protocolo  = prot;
+	delete from integracaoregin.ruc_general as a where a.rge_pra_protocolo = prot;
+	delete from integracaoregin.arquivos as a where nome_arquivo like '%'|| prot || '%';
+
+	return 'apagado';
+end;
+$function$
+;
+
+select * from integracaoregin.apagaimportacaoregin('0020227289404')
+
+
+select * from integracaoregin.ruc_prof rp where rp.rpr_rge_pra_protocolo = '0020227289404'

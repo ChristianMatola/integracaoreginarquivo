@@ -13,8 +13,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import br.com.marcio.reginintegracaoarquivo.modelo.FiltroPesquisaGeral;
-import br.com.marcio.reginintegracaoarquivo.modelo.RucGeneral;
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.FiltroPesquisaGeral;
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucGeneral;
 import br.com.marcio.reginintegracaoarquivo.security.dto.UsuarioListaDto;
 import br.com.marcio.reginintegracaoarquivo.security.exceptions.UsuarioLoginExistenteException;
 import br.com.marcio.reginintegracaoarquivo.security.exceptions.UsuarioNaoEncontradoException;

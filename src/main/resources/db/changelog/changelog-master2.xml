@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd
+    http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+    
+	<changeSet author="marciodias" id="#1">
+	    <createTable tableName="historicos_atividades" schemaName="integracaoregin">
+		    <column name="i_historico_atividade" autoIncrement="true" type="integer">
+	    		<constraints primaryKey="true" primaryKeyName="pk_historico_atividade" nullable="false" unique="true"/>
+	    	</column>
+	    	<column name="cadastrogeral" type="integer">
+	    			<constraints nullable="false" unique="false" foreignKeyName="fk_historicoatividade_rucgeneral" references="integracaoregin.ruc_general(id_rucgeneral)"/>
+	    	</column>
+	    </createTable>
+   </changeSet>
+
+</databaseChangeLog>
+	

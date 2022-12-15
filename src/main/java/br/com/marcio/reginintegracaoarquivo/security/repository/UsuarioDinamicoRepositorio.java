@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import br.com.marcio.reginintegracaoarquivo.modelo.FiltroPesquisaGeral;
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.FiltroPesquisaGeral;
 import br.com.marcio.reginintegracaoarquivo.security.model.Usuario;
 
 public interface UsuarioDinamicoRepositorio {

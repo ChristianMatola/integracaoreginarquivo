@@ -14,6 +14,7 @@ import br.com.marcio.reginintegracaoarquivo.service.exception.ArquivoJaExisteExc
 import br.com.marcio.reginintegracaoarquivo.service.exception.RucCompErroImportacaoException;
 import br.com.marcio.reginintegracaoarquivo.service.exception.RucEstabErroImportacaoException;
 import br.com.marcio.reginintegracaoarquivo.service.exception.RucGeneralErroImportacaoException;
+import br.com.marcio.reginintegracaoarquivo.service.exception.RucGeneralVariosResultadosException;
 import br.com.marcio.reginintegracaoarquivo.service.exception.RucProfErroImportacaoException;
 import br.com.marcio.reginintegracaoarquivo.service.exception.RucRelatProfErroImportacaoException;
 import br.com.marcio.reginintegracaoarquivo.service.exception.TabActvEconErroImportacaoException;
@@ -111,6 +112,17 @@ public class ResourceExceptionHandler {
 		Response response  = new Response();
 		response. setStatus(409l);
 		response.setTitulo("Login informado já existe, verifique!");
+		response.setMensagem(e.getMessage());
+		response.setTimesatamp(System.currentTimeMillis());
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+	}
+	
+	@ExceptionHandler(RucGeneralVariosResultadosException.class)
+	public ResponseEntity<Response> handlerRucGeneralVariosResultadosException(RucGeneralVariosResultadosException e, HttpServletRequest r){
+		
+		Response response  = new Response();
+		response.setStatus(409l);
+		response.setTitulo("Existem várias empresas com o mesmo CNPJ/CPF com situação ativa, verifique!");
 		response.setMensagem(e.getMessage());
 		response.setTimesatamp(System.currentTimeMillis());
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(response);

@@ -26,8 +26,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.marcio.reginintegracaoarquivo.security.model.RequestPass;
-import br.com.marcio.reginintegracaoarquivo.modelo.FiltroPesquisaGeral;
-import br.com.marcio.reginintegracaoarquivo.modelo.dto.PesquisaGeralDto;
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.FiltroPesquisaGeral;
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.dto.PesquisaGeralDto;
 import br.com.marcio.reginintegracaoarquivo.security.dto.UsuarioListaDto;
 import br.com.marcio.reginintegracaoarquivo.security.model.Usuario;
 import br.com.marcio.reginintegracaoarquivo.security.response.Response;
