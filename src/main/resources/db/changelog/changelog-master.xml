@@ -8,5 +8,21 @@
  	<changeSet author="marciodias" id="#50">
 	    <sql>ALTER TABLE integracaoregin.arquivos ADD situacao character varying(1) NOT NULL DEFAULT 'A';</sql>
    </changeSet>
+   <changeSet author="marciodias" id="#51">
+   		<createTable tableName="configuracoes" schemaName="integracaoregin">
+		    <column name="id_configuracao" autoIncrement="true" type="integer">
+	    		<constraints primaryKey="true" primaryKeyName="pk_configuracao" nullable="false" unique="true"/>
+	    	</column>
+	    	<column name="id_cidade_cliente" type="integer">
+    			<constraints nullable="true" unique="true" />
+	    	</column>
+	    	<column name="caminho_upload_arquivo" type="varchar(2000)" >
+    			<constraints nullable="true" unique="false" />
+	    	</column>
+	    </createTable>
+   </changeSet>
+  <changeSet id="#52" author="marciodias">
+  	<sql>ALTER TABLE integracaoregin.configuracoes ADD nome_cidade varchar(100) NULL;</sql>
+  </changeSet> 
 </databaseChangeLog>
 	

@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.Configuracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucEstab;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucGeneral;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.dto.CadastroAlvaraWebDto;
@@ -29,7 +30,7 @@ import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Logradouro;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Pessoa;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.PessoaEndereco;
 import br.com.marcio.reginintegracaoarquivo.padrao.repositorio.CadastroGeralRepositorio;
-import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
+//import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.util.Utilidade;
 import br.com.marcio.reginintegracaoarquivo.security.response.Response;
 import net.sf.jasperreports.engine.JRException;
@@ -59,9 +60,6 @@ public class CadastroGeralServico {
 	
 	@Autowired
 	DocumentoServico documentoServico;
-	
-	@Autowired
-	UtilConfiguracao utilConfiguracao;
 	
 	@Autowired
 	LogradouroServico logradouroService;
@@ -239,7 +237,7 @@ public class CadastroGeralServico {
 		
 		return intRet;
 	}
-	public CadastroGeral salvarCadastroGeral(RucGeneral rucGeneral, RucEstab rucEstab, BigDecimal decIdPessoa)
+	public CadastroGeral salvarCadastroGeral(RucGeneral rucGeneral, RucEstab rucEstab, BigDecimal decIdPessoa, Configuracao configuracao)
 	{
 		PessoaEndereco pessoaEnderecoEmpresa = new PessoaEndereco();
 		CadastroGeral cadastroGeral = new CadastroGeral();
@@ -249,8 +247,8 @@ public class CadastroGeralServico {
 
 			pessoaEnderecoEmpresa = pessoaEnderecoServico.obtemUltimoEnderecoPessoa(decIdPessoa); 
 			
-			Bairro bairro     = bairroServico.cadastrarBairro(rucEstab.getRes_urbanizacion(), UtilConfiguracao.cliente);
-			Logradouro logradouro = logradouroServico.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), UtilConfiguracao.cliente);
+			Bairro bairro     = bairroServico.cadastrarBairro(rucEstab.getRes_urbanizacion(), configuracao.getIntIdCidadeCliente());
+			Logradouro logradouro = logradouroServico.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), configuracao);
 			
 			cadastroGeral = new CadastroGeral( 
 										new BigDecimal(obtemCadastroGeralSequence()), 
@@ -261,7 +259,7 @@ public class CadastroGeralServico {
 					                    "N", 
 					                     rucEstab.getRes_ident_comp(), 
 					                    "N",
-					                    new BigDecimal(UtilConfiguracao.codigoCidade.toString()), 
+					                    configuracao.getIntIdCidadeCliente(), 
 					                    bairro.getDecBairro(), 
 					                    "N",  
 					                    "N", 
@@ -291,17 +289,19 @@ public class CadastroGeralServico {
 	
 	public void alteraEnderecoCadastroGeral(
 			BigDecimal decIdCadastro, 
-            RucEstab rucEstab) {
+            RucEstab rucEstab,
+            Configuracao configuracao) {
 		try {
-			String strCidade = "";
+			/*String strCidade = "";
 			if (UtilConfiguracao.cliente == 1)
 				strCidade = "teresopolis";
 			else if (UtilConfiguracao.cliente == 2)
 				strCidade = "rio bonito";
+			*/
 			
-			Cidade cidade = cidadeService.obtemCidadeCadastro(strCidade);
-			Logradouro logradouro = logradouroService.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), UtilConfiguracao.cliente);
-			Bairro bairro = bairroService.cadastrarBairro(rucEstab.getRes_urbanizacion(), UtilConfiguracao.cliente);
+			Cidade cidade = cidadeService.obtemCidadeCadastro(configuracao.getStrNomeCidade().trim().toLowerCase(), configuracao.getIntIdCidadeCliente());
+			Logradouro logradouro = logradouroService.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), configuracao);
+			Bairro bairro = bairroService.cadastrarBairro(rucEstab.getRes_urbanizacion(), configuracao.getIntIdCidadeCliente());
 			
 			String strx = decIdCadastro.toString();
 			CadastroGeral g = obtemCadastroGeral(decIdCadastro);
@@ -334,7 +334,7 @@ public class CadastroGeralServico {
 		return cadastroGeralRepositorio.findCadastroGeralCnpj(strCnpj.trim());
 	}
 	
-	
+	/*
 	public void geraRelatorio(HttpServletResponse response, DataSource dataSource, Integer id)
 			throws JRException, SQLException, IOException {
 		String strRelatorio = utilConfiguracao.getCaminhoRelatorio();
@@ -352,7 +352,7 @@ public class CadastroGeralServico {
 		
 		JasperExportManager.exportReportToPdfStream(jasperPrint, outStream);
 	}
-
+*/
 	/*
 	 * 
 	public CadastroGeral obtemCadastroGeral(Parametro parametro)

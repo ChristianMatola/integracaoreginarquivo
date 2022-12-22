@@ -32,6 +32,7 @@ public class MobiliarioSituacaoServico {
 	
 	public void salvarMobiliarioSituacao(BigDecimal decIdCadastroGeral)
 	{
+		/*Rever aqui*/
 		MobiliarioSituacao mobiliarioSituacao = new MobiliarioSituacao(
 				decIdCadastroGeral,
 			    new BigDecimal(mobiliarioSituacaoDao.findMaxSequencial(decIdCadastroGeral) + 1),

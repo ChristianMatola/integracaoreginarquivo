@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Bairro;
 import br.com.marcio.reginintegracaoarquivo.padrao.repositorio.BairroRepositorio;
-import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
+//import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.util.Utilidade;
 
 
@@ -19,10 +19,13 @@ public class BairroServico {
 	@Autowired
 	BairroRepositorio bairros;
 	
-	public String  verificaBairroNomeExiste(String strNome)
+	public BigDecimal obtemUltimoSequencial(BigDecimal idCidadeCliente) {
+		return bairros.obtemUltimoSeqBairro(idCidadeCliente);
+	}
+	public String  verificaBairroNomeExiste(String strNome, BigDecimal intCidade)
 	{
 		String strMensagem = "";
-		List<Bairro> pExiste = bairros.findBairroByStrDescricaoAndDecCidade(strNome, new BigDecimal(UtilConfiguracao.codigoCidade.toString())); 
+		List<Bairro> pExiste = bairros.findBairroByStrDescricaoAndDecCidade(strNome, intCidade); 
 		
 		if (pExiste.size() >0 )
 		{
@@ -37,7 +40,7 @@ public class BairroServico {
 	{
 		return bairros.findBairroByStrDescricaoAndDecCidade(strDescricao, decCidade);
 	}
-	
+	/*
 	public Integer obtemBairroSequencial(Integer intCliente)
 	{
 		if (intCliente == 1)
@@ -46,7 +49,7 @@ public class BairroServico {
 			return bairros.findBairroBySequencial_Rb();
 		
 		return 0;
-	}
+	}*/
 	
 	public Bairro salvar(Bairro bairro)
 	{
@@ -58,20 +61,22 @@ public class BairroServico {
 		return bairro;
 	}
 	
-	public Bairro cadastrarBairro(String strNome, Integer intCliente)
+	public Bairro cadastrarBairro(String strNome, BigDecimal intCidade)
 	{
 		Bairro bairro = new Bairro();
 		try {
-			if (verificaBairroNomeExiste(strNome).equals(""))
+			if (verificaBairroNomeExiste(strNome, intCidade).equals(""))
 			{
-				bairro.setDecCidade(new BigDecimal(UtilConfiguracao.codigoCidade.toString()));
-				bairro.setDecBairro(new BigDecimal(obtemBairroSequencial(intCliente).toString()));
+				bairro.setDecCidade(intCidade);
+				bairro.setDecBairro(
+							obtemUltimoSequencial(intCidade)
+							);
 				bairro.setStrDescricao(strNome);
 				bairro = salvar(bairro);
 			}
 			else
 			{
-				bairro = obtemBairro(strNome, new BigDecimal(UtilConfiguracao.codigoCidade.toString())).get(0); 
+				bairro = obtemBairro(strNome, intCidade).get(0); 
 			}	
 		} catch (Exception e) {
 			Utilidade.geraArquivo(Calendar.getInstance().getTime() + " Bairro [CadastrarBairro] - " + e.getCause().getMessage(), "E");

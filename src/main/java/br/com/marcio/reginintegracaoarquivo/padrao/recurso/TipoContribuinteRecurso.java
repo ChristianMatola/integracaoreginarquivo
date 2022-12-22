@@ -161,7 +161,7 @@ public class TipoContribuinteRecurso {
 		return ResponseEntity.status(HttpStatus.OK).body(r);
 	}
 	
-	
+	/*
 	@GetMapping("/imprimir/{id}")
 	public void printReport(
 			HttpServletResponse response, 
@@ -169,6 +169,6 @@ public class TipoContribuinteRecurso {
 	{
 	    cgs.geraRelatorio(response, dataSource, id);
 	}
-
+*/
 	
 }

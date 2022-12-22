@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.Configuracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.PscProtEventoRfb;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucComp;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucEstab;
@@ -71,6 +72,9 @@ public class ProcessaDadosServico {
 	@Autowired
 	private PessoaServico pessoaServico;
 	
+	@Autowired
+	private ConfiguracaoServico configuracaoService;
+	
 	private Integer existeTipo209(List<PscProtEventoRfb> lstPscProtEventoRfb, Integer intForcar, String strCpfCnpj) {
 		Integer intRet = 0;
 		for (Iterator iterator = lstPscProtEventoRfb.iterator(); iterator.hasNext();) {
@@ -124,7 +128,7 @@ public class ProcessaDadosServico {
 
 	public Response processamentoDados(String strProtocolo, Integer intForcar) {
 		//Alterado Retorno int para Response;
-		
+		Configuracao configuracao = configuracaoService.obtemConfiguracao();
 		Response r = new Response();
 		r.setTitulo("processamentoDados");
 		r.setTimesatamp(System.currentTimeMillis());
@@ -151,13 +155,13 @@ public class ProcessaDadosServico {
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Novo Cadastro]", "P");
 				// Cadastra as pessoas referente a empresa (Empresa e sócios)
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Obtem Código Pessoa]", "P");
-				BigDecimal decIdPessoa = pessoaServico.processaCadastroPessoa(rucGeneral, rucEstab, intForcar);
+				BigDecimal decIdPessoa = pessoaServico.processaCadastroPessoa(rucGeneral, rucEstab, intForcar, configuracao);
 
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Contato Pessoa]", "P");
 				contatoPessoaServico.salvarContatoPessoa(rucGeneral.getIntIdRucGeneral());
 
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral]", "P");
-				CadastroGeral cadastroGeral = cadastroGeralServico.salvarCadastroGeral(rucGeneral, rucEstab, decIdPessoa);
+				CadastroGeral cadastroGeral = cadastroGeralServico.salvarCadastroGeral(rucGeneral, rucEstab, decIdPessoa, configuracao);
 
 				Utilidade.geraArquivo(
 						Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroMobiliario] - [" + rucGeneral.getRgepraprotocolo() + "]", "P");
@@ -202,7 +206,7 @@ public class ProcessaDadosServico {
 				rucGeneral.setDecCadastroGeralAise(cadastroGeral.getCadastrogeral());
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Salva CadastroGeral]", "P");
 				rucGeneralServico.salvarRucGeneral(rucGeneral);
-				processaAlteracoes(rucGeneral, lstPscProtEventoRfb, rucEstab, intForcar);
+				processaAlteracoes(rucGeneral, lstPscProtEventoRfb, rucEstab, intForcar, configuracao);
 			} else {
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Alteracao Cadastro]", "P");
 				//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Obtem CadastroGeral]", "P");
@@ -242,8 +246,8 @@ public class ProcessaDadosServico {
 							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 211]", "P");
 							RucProf rucProf = rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral(),
 									                                      rucGeneral.getRgecgccpf());
-							pessoaEnderecoServico.alterarPessoaEndereco(pessoa.getDecPessoa(), rucEstab);
-							cadastroGeralServico.alteraEnderecoCadastroGeral(rucGeneral.getDecCadastroGeralAise(), rucEstab);
+							pessoaEnderecoServico.alterarPessoaEndereco(pessoa.getDecPessoa(), rucEstab, configuracao);
+							cadastroGeralServico.alteraEnderecoCadastroGeral(rucGeneral.getDecCadastroGeralAise(), rucEstab, configuracao);
 						} 
 						else if (pscProtEventoRfb.getPev_cod_evento() == 220) // 220 - Alteração do nome empresarial
 																				// (firma ou denominação)
@@ -302,6 +306,7 @@ public class ProcessaDadosServico {
 			r.setMensagem(e.getMessage());
 			System.out.println(e.getMessage());
 			intRetorno = 9999;
+			return r;
 		}
 		// }
 		r.setMensagem("Registro salvo no Aise com sucesso!");
@@ -309,7 +314,7 @@ public class ProcessaDadosServico {
 		return r;
 	}
 	
-	private Integer processaAlteracoes(RucGeneral rucGeneral, List<PscProtEventoRfb> lstPscProtEventoRfb, RucEstab rucEstab, Integer intForcar) {
+	private Integer processaAlteracoes(RucGeneral rucGeneral, List<PscProtEventoRfb> lstPscProtEventoRfb, RucEstab rucEstab, Integer intForcar, Configuracao configuracao) {
 		CadastroGeral cadastroGeral = cadastroGeralServico.obtemCadastroGeralUnico(rucGeneral.getRgecgccpf().trim());
 
 		Integer intRetorno = 0;
@@ -345,7 +350,7 @@ public class ProcessaDadosServico {
 					//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 211]", "P");
 					RucProf rucProf = rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral(),
 							                                      rucGeneral.getRgecgccpf());
-					pessoaEnderecoServico.alterarPessoaEndereco(pessoa.getDecPessoa(), rucEstab);
+					pessoaEnderecoServico.alterarPessoaEndereco(pessoa.getDecPessoa(), rucEstab, configuracao);
 				}/* verificar mais tarde 
 				else if (pscProtEventoRfb.getPev_cod_evento() == 218) // Alteração de endereço eletronico - e-mail
 				{

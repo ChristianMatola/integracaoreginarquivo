@@ -22,14 +22,18 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.env.Environment;
 import org.springframework.web.multipart.MultipartFile;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
+import br.com.marcio.reginintegracaoarquivo.padrao.servico.ConfiguracaoServico;
 import br.com.marcio.reginintegracaoarquivo.security.config.ConfigProperties;
 
 public class Utilidade {
+	
+	@Autowired
+	ConfiguracaoServico configuracaoService;
+	
 	//static String caminhoArquivo    = "C:\\DbnovaRegin\\Log\\log_DBNovaReginParecer.txt";
 	//static String caminhoArquivoLog = "C:\\DbnovaRegin\\Log\\log_Processamento_DBNovaReginParecer.txt";
 
@@ -105,7 +109,7 @@ public class Utilidade {
 	{
 		
 		//System.out.println("========== Caminho Arquivo: " + path);
-
+		
 		strDiretorio = ConfigProperties.uploadCaminhoArquivo;
 				//getProperty("userBucket.path"); 
 				//upload_caminho; //ppp.retrievePropertyOne();

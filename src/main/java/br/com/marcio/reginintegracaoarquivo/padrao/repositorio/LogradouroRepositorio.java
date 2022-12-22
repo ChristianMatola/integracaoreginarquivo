@@ -23,4 +23,7 @@ public interface LogradouroRepositorio extends JpaRepository<Logradouro, BigDeci
 	@Query(value="select max(l.decLogradouro) from Logradouro l where l.decCidade = ?1")
 	BigDecimal  findLogradouroMaximoByDecCidade(BigDecimal decCidade);
 
+	@Query(nativeQuery = true, value = "select integracaoregin.fnc_obtem_proximo_logradouro(?1);")
+	BigDecimal obtemUltimoSeqLogradouro(BigDecimal idCidadeCliente);
+	
 }

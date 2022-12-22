@@ -99,7 +99,7 @@ public class AlvaraRecurso {
 		return ResponseEntity.status(HttpStatus.OK).body(r);
 	}
 	
-	
+	/*
 	@GetMapping("/imprimir/{id}")
 	public void printReport(
 			HttpServletResponse response, 
@@ -107,6 +107,6 @@ public class AlvaraRecurso {
 	{
 	    cgs.geraRelatorio(response, dataSource, id);
 	}
-	
+	*/
 	
 }

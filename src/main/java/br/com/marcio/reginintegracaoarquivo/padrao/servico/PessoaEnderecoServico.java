@@ -6,6 +6,7 @@ import java.util.Calendar;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.Configuracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucEstab;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucProf;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Bairro;
@@ -13,7 +14,6 @@ import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Cidade;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Logradouro;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.PessoaEndereco;
 import br.com.marcio.reginintegracaoarquivo.padrao.repositorio.PessoaEnderecoRepositorio;
-import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.util.Utilidade;
 
 
@@ -68,7 +68,8 @@ public class PessoaEnderecoServico {
 	public PessoaEndereco cadastrarPessoaEndereco(BigDecimal decIdPessoa, 
 			                                      BigDecimal decIdLogradouro, 
 			                                      BigDecimal decIdBairro, 
-			                                      RucEstab rucEstab)
+			                                      RucEstab rucEstab,
+			                                      Configuracao configuracao)
 	{
 		PessoaEndereco pessoaEndereco = new PessoaEndereco();
 		
@@ -82,7 +83,7 @@ public class PessoaEnderecoServico {
 			pessoaEndereco.setStrNumero(rucEstab.getRes_nume());
 			pessoaEndereco.setStrComplemento(rucEstab.getRes_ident_comp());
 			pessoaEndereco.setDecBairro(decIdBairro);
-			pessoaEndereco.setDecCidade(new BigDecimal(UtilConfiguracao.codigoCidade.toString()));
+			pessoaEndereco.setDecCidade(configuracao.getIntIdCidadeCliente());
 			pessoaEndereco.setDecCep(new BigDecimal(rucEstab.getRes_zona_postal().trim()));
 			pessoaEndereco.setStrUnidadeFederacao(rucEstab.getRes_tes_cid_estado());
 
@@ -98,7 +99,8 @@ public class PessoaEnderecoServico {
 	public PessoaEndereco cadastrarPessoaEndereco(BigDecimal decIdPessoa, 
             BigDecimal decIdLogradouro, 
             BigDecimal decIdBairro, 
-            RucProf rucProf)
+            RucProf rucProf,
+            Configuracao configuracao)
 	{
 
 		PessoaEndereco pessoaEndereco = new PessoaEndereco();
@@ -112,7 +114,7 @@ public class PessoaEnderecoServico {
 			pessoaEndereco.setStrNumero(rucProf.getRpr_nume());
 			pessoaEndereco.setStrComplemento(rucProf.getRpr_ident_comp());
 			pessoaEndereco.setDecBairro(decIdBairro);
-			pessoaEndereco.setDecCidade(new BigDecimal(UtilConfiguracao.codigoCidade.toString()));
+			pessoaEndereco.setDecCidade(configuracao.getIntIdCidadeCliente());
 			pessoaEndereco.setDecCep(new BigDecimal(rucProf.getRpr_zona_postal()));
 			pessoaEndereco.setStrUnidadeFederacao(rucProf.getRpr_tes_cod_estado().trim());
 			
@@ -125,26 +127,29 @@ public class PessoaEnderecoServico {
 	}
 	
 	public void alterarPessoaEndereco(BigDecimal decIdPessoa, 
-						              RucEstab rucEstab)
+						              RucEstab rucEstab,
+						              Configuracao configuracao)
 	{
 		try {
 			apagarPessoaEndereco(decIdPessoa);
 			
-			String strCidade = "";
+			/*String strCidade = "";
 			//Retirar essa porcaria quando for refazer o sistema - vÊ se coloca dinamico isso da proxima vez
+			 * Pronto retirei=====
 			if (UtilConfiguracao.cliente == 1)
 				strCidade = "teresopolis";
 			else if (UtilConfiguracao.cliente == 2)
 				strCidade = "rio bonito";
-			
-			Cidade cidade = cidadeService.obtemCidadeCadastro(strCidade);
-			Logradouro logradouro = logradouroService.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), UtilConfiguracao.cliente);
-			Bairro bairro = bairroService.cadastrarBairro(rucEstab.getRes_urbanizacion(), UtilConfiguracao.cliente);
+			*/
+			Cidade cidade = cidadeService.obtemCidadeCadastro(configuracao.getStrNomeCidade().trim().toLowerCase(), configuracao.getIntIdCidadeCliente());
+			Logradouro logradouro = logradouroService.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), configuracao);
+			Bairro bairro = bairroService.cadastrarBairro(rucEstab.getRes_urbanizacion(), configuracao.getIntIdCidadeCliente());
 			
 			cadastrarPessoaEndereco(decIdPessoa, 
 			                        logradouro.getDecLogradouro(), 
 			                        bairro.getDecBairro(), 
-			                        rucEstab);	
+			                        rucEstab,
+			                        configuracao);	
 		} catch (Exception e) {
 			Utilidade.geraArquivo(Calendar.getInstance().getTime() + " PessoaEndereco [AlterarPessoaEndereco #2] - " + e.getCause().getMessage(), "E");
 		}

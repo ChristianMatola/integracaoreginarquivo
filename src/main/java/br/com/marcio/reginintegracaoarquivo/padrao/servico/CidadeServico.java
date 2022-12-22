@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Cidade;
 import br.com.marcio.reginintegracaoarquivo.padrao.repositorio.CidadeRepositorio;
-import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
+//import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
 
 
 
@@ -34,13 +34,13 @@ public class CidadeServico {
 		return cidadeRepositorio.findCidadeByDecCidade(decIdCodigo);
 	}
 	
-	public Cidade obtemCidadeCadastro(String strNome)
+	public Cidade obtemCidadeCadastro(String strNome, BigDecimal intCidade)
 	{
 		Cidade cidade = new Cidade();
 		if(strNome.toLowerCase().equals("teresopolis") ||
 		   strNome.toLowerCase().equals("rio bonito"))
 		{
-			cidade = obtemCidade(new BigDecimal(UtilConfiguracao.codigoCidade.toString()));
+			cidade = obtemCidade(intCidade);
 		}
 		else
 		{

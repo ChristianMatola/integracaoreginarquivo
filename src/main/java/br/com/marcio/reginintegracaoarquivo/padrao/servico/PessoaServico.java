@@ -1,12 +1,12 @@
 package br.com.marcio.reginintegracaoarquivo.padrao.servico;
 
 import java.math.BigDecimal;
-import java.util.Calendar;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.Configuracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucEstab;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucGeneral;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucProf;
@@ -16,7 +16,6 @@ import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Logradouro;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Pessoa;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.PessoaEndereco;
 import br.com.marcio.reginintegracaoarquivo.padrao.repositorio.PessoaRepositorio;
-import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
 
 
 @Service
@@ -39,6 +38,9 @@ public class PessoaServico {
 	
 	@Autowired
 	RucProfServico rucProfServico;
+	
+	@Autowired
+	ConfiguracaoServico configuracaoService;
 	
 	public List<Pessoa> obtemPessoa(String strCpf)
 	{
@@ -100,7 +102,7 @@ public class PessoaServico {
 			*/
 		return intRet;
 	}
-	public BigDecimal processaCadastroPessoa(RucGeneral rucGeneral, RucEstab rucEstab, Integer intForcar)
+	public BigDecimal processaCadastroPessoa(RucGeneral rucGeneral, RucEstab rucEstab, Integer intForcar, Configuracao configuracao)
 	{
 		Integer intIdPessoaVer = 0;
 		Pessoa pessoa = new Pessoa();
@@ -139,18 +141,18 @@ public class PessoaServico {
 			pessoa.setStrContribuinte("S");	
 			pessoa = salvarPessoa(pessoa);
 			
-			bairro = bairroServico.cadastrarBairro(rucEstab.getRes_urbanizacion(), UtilConfiguracao.cliente);
-			logradouro = logradouroServico.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), UtilConfiguracao.cliente);
-			PessoaEndereco pessoaEndereco = pessoaEnderecoServico.cadastrarPessoaEndereco(pessoa.getDecPessoa(), logradouro.getDecLogradouro(), bairro.getDecBairro(), rucEstab);
+			bairro = bairroServico.cadastrarBairro(rucEstab.getRes_urbanizacion(), configuracao.getIntIdCidadeCliente());
+			logradouro = logradouroServico.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), configuracao);
+			PessoaEndereco pessoaEndereco = pessoaEnderecoServico.cadastrarPessoaEndereco(pessoa.getDecPessoa(), logradouro.getDecLogradouro(), bairro.getDecBairro(), rucEstab, configuracao);
 			
 			processaCadastroPessoa(rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral()), intForcar);
 			intIdPessoaVer = pessoa.getDecPessoa().intValueExact();
 		}
 		else
 		{
-			bairro = bairroServico.cadastrarBairro(rucEstab.getRes_urbanizacion(), UtilConfiguracao.cliente);
-			logradouro = logradouroServico.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), UtilConfiguracao.cliente);
-			PessoaEndereco pessoaEndereco = pessoaEnderecoServico.cadastrarPessoaEndereco(new BigDecimal(intIdPessoaVer.toString()), logradouro.getDecLogradouro(), bairro.getDecBairro(), rucEstab);
+			bairro = bairroServico.cadastrarBairro(rucEstab.getRes_urbanizacion(), configuracao.getIntIdCidadeCliente());
+			logradouro = logradouroServico.cadastrarLogradouro(rucEstab.getRes_ttl_tip_logradouro(), rucEstab.getRes_direccion(), configuracao);
+			PessoaEndereco pessoaEndereco = pessoaEnderecoServico.cadastrarPessoaEndereco(new BigDecimal(intIdPessoaVer.toString()), logradouro.getDecLogradouro(), bairro.getDecBairro(), rucEstab, configuracao);
 			
 			//processaCadastroPessoa(rucProfServico.obtemRucProf(rucGeneral.getIntIdRucGeneral()), intForcar);
 			//intIdPessoaVer = pessoa.getDecPessoa().intValueExact();
@@ -166,6 +168,7 @@ public class PessoaServico {
 		Pessoa pessoa = null;
 		Cidade cidade = null;
 		Bairro bairro = new Bairro();
+		Configuracao configuracao = configuracaoService.obtemConfiguracao();
 		for (int i = 0; i < lstRucProf.size(); i++) 
 		{
 			Integer intRet = verificaPessoaExiste(lstRucProf.get(i).getRpr_cgc_cpf_secd(), intForcar);
@@ -188,14 +191,14 @@ public class PessoaServico {
 				int intCidade = lstRucProf.get(i).getRpr_desc_municipio().toString().length();
 				if (intCidade != 0)
 				{
-					cidade = cidadeService.obtemCidadeCadastro(lstRucProf.get(i).getRpr_desc_municipio());
-					logradouro = logradouroServico.cadastrarLogradouro(lstRucProf.get(i).getRpr_ttl_tip_logradouro(), lstRucProf.get(i).getRpr_direccion(), UtilConfiguracao.cliente);
-					bairro = bairroServico.cadastrarBairro(lstRucProf.get(i).getRpr_urbanizacion(), UtilConfiguracao.cliente);
+					cidade = cidadeService.obtemCidadeCadastro(lstRucProf.get(i).getRpr_desc_municipio(), configuracao.getIntIdCidadeCliente());
+					logradouro = logradouroServico.cadastrarLogradouro(lstRucProf.get(i).getRpr_ttl_tip_logradouro(), lstRucProf.get(i).getRpr_direccion(), configuracao);
+					bairro = bairroServico.cadastrarBairro(lstRucProf.get(i).getRpr_urbanizacion(), configuracao.getIntIdCidadeCliente());
 					
 					pessoaEndereco = pessoaEnderecoServico.cadastrarPessoaEndereco(socio.getDecPessoa(), 
 							                                                       logradouro.getDecLogradouro(), 
 							                                                       bairro.getDecBairro(), 
-							                                                       lstRucProf.get(i));
+							                                                       lstRucProf.get(i), configuracao);
 				}
 				else
 				{
@@ -203,7 +206,7 @@ public class PessoaServico {
 						pessoaEndereco = pessoaEnderecoServico.cadastrarPessoaEndereco(socio.getDecPessoa(), 
 	                            logradouro.getDecLogradouro(), 
 	                            bairro.getDecBairro(), 
-	                            lstRucProf.get(i));
+	                            lstRucProf.get(i), configuracao);
 					}
 				}
 			}

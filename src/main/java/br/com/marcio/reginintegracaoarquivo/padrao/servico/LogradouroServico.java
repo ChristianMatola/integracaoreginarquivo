@@ -8,9 +8,10 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.Configuracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Logradouro;
 import br.com.marcio.reginintegracaoarquivo.padrao.repositorio.LogradouroRepositorio;
-import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
+//import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
 import br.com.marcio.reginintegracaoarquivo.padrao.util.Utilidade;
 
 @Service
@@ -19,11 +20,11 @@ public class LogradouroServico {
 	@Autowired
 	LogradouroRepositorio logradouros;
 
-	public String verificaEnderecoNomeExiste(String strNome) {
+	public String verificaEnderecoNomeExiste(String strNome, BigDecimal intCidade) {
 		String strMensagem = "";
 		try {
 			List<Logradouro> pExiste = logradouros.findLogradouroBystrDescricaoAndDecCidade(strNome,
-					new BigDecimal(UtilConfiguracao.codigoCidade.toString()));
+					intCidade);
 
 			if (pExiste.size() > 0) {
 				strMensagem = "Logradouro ja cadastrado";
@@ -38,13 +39,17 @@ public class LogradouroServico {
 		return strMensagem;
 	}
 
-	public Integer obtemLogradouroSequencial(Integer intCliente) {
+	/*public Integer obtemLogradouroSequencial(Integer intCliente) {
 		if (intCliente == 1)
 			return logradouros.findLogradouroBySequencial();
 		else 	if (intCliente == 2)
 			return logradouros.findLogradouroBySequencial_RB();
 		
 		return null;
+	}*/
+	
+	public BigDecimal obtemUltimoSequencial(BigDecimal idCidadeCliente) {
+		return logradouros.obtemUltimoSeqLogradouro(idCidadeCliente);
 	}
 
 	public Logradouro salvar(Logradouro logradouro) {
@@ -70,19 +75,19 @@ public class LogradouroServico {
 		return lstRetorno;
 	}
 
-	public Logradouro cadastrarLogradouro(String strTipo, String strNome, Integer intCliente) {
+	public Logradouro cadastrarLogradouro(String strTipo, String strNome, Configuracao configuracao) {
 		Logradouro logradouro = new Logradouro();
 
 		try {
-			if (verificaEnderecoNomeExiste(strNome).equals("")) {
+			if (verificaEnderecoNomeExiste(strNome, configuracao.getIntIdCidadeCliente()).equals("")) {
 				logradouro = new Logradouro();
-				logradouro.setDecLogradouro(new BigDecimal(obtemLogradouroSequencial(intCliente).toString()));
-				logradouro.setDecCidade(new BigDecimal(UtilConfiguracao.codigoCidade.toString()));
+				logradouro.setDecLogradouro(obtemUltimoSequencial(configuracao.getIntIdCidadeCliente()));
+				logradouro.setDecCidade(configuracao.getIntIdCidadeCliente());
 				logradouro.setDecTipoLogradouro(new BigDecimal("100"));
 				logradouro.setStrDescricao(strTipo.concat(" ").concat(strNome));
 				logradouro = salvar(logradouro);
 			} else {
-				logradouro = obtemLogradouro(strNome, new BigDecimal(UtilConfiguracao.codigoCidade.toString())).get(0);
+				logradouro = obtemLogradouro(strNome, configuracao.getIntIdCidadeCliente()).get(0);
 			}
 		} catch (Exception e) {
 			Utilidade.geraArquivo(Calendar.getInstance().getTime() + " Logradouro [CadastrarLogradouro] - "
