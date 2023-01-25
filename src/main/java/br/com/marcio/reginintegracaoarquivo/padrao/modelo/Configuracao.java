@@ -41,4 +41,7 @@ public class Configuracao {
 	
 	@Column(name="nome_cidade", unique=false, nullable=true)
 	private String strNomeCidade;
+	
+	@Column(name="id_situacao_mobiliario", unique=false, nullable=true)
+	private Integer intIdSituacaoMobiliario;
 }

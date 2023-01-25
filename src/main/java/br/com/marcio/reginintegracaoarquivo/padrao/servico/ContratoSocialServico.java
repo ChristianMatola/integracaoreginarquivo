@@ -34,7 +34,8 @@ public class ContratoSocialServico {
 					contratoSocial.getCadastrogeral(), 
 					contratoSocial.getSequencia());
 		} catch (Exception e) {
-			Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocial] - " + e.getCause().getMessage(), "E");
+			Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocial #1] - " + e.getCause().getMessage(), "E");
+			System.out.println(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocial #1] - " + e.getCause().getMessage());
 		}
 		return contratoSocial;
 	}
@@ -61,15 +62,22 @@ public class ContratoSocialServico {
 		//CadastroMobiliario cm = cadastroMobiliarioService.obtemCadastroMobiliario(decIdCadastroGeral);
 		
 		ContratoSocial contratoSocial = new ContratoSocial();
-		contratoSocial.setTipocadastro(new BigDecimal("2"));
-		contratoSocial.setUsuario("REGIN");
-		contratoSocial.setCadastrogeral(decIdCadastroGeral); 
-        contratoSocial.setSequencia(new BigDecimal("1"));
-	    contratoSocial.setCapitalsocial((rucComp.getRco_val_cap_soc()==null ? new BigDecimal("1") : rucComp.getRco_val_cap_soc()/*.divide(new BigDecimal("100"))*/));
-	    contratoSocial.setTribcadastromobiliario_idkey(cadastroMobiliarioService.obtemCadastroMobiliario(decIdCadastroGeral).getTribcadastrogeral_idkey());
-	    contratoSocial.setIdkey(contratoSocialDao.findContratoSocialIdkey());
-
-	    return salvarContratoSocial(contratoSocial);
+		
+		try {
+			contratoSocial.setTipocadastro(new BigDecimal("2"));
+			contratoSocial.setUsuario("REGIN");
+			contratoSocial.setCadastrogeral(decIdCadastroGeral); 
+			contratoSocial.setSequencia(new BigDecimal("1"));
+			contratoSocial.setCapitalsocial((rucComp.getRco_val_cap_soc()==null ? new BigDecimal("1") : rucComp.getRco_val_cap_soc()/*.divide(new BigDecimal("100"))*/));
+			contratoSocial.setTribcadastromobiliario_idkey(cadastroMobiliarioService.obtemCadastroMobiliario(decIdCadastroGeral).getTribcadastrogeral_idkey());
+			contratoSocial.setIdkey(contratoSocialDao.findContratoSocialIdkey());
+			contratoSocial = salvarContratoSocial(contratoSocial);
+			
+		} catch (Exception e) {
+			System.out.println(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocial #2] - " + e.getCause().getMessage());
+		}
+	    
+	    return contratoSocial; 
 	}
 	
 	public ContratoSocial salvarContratoSocialAlteraCaptalSocial(BigDecimal decIdCadastroGeral, Integer intIdRucGeneral)
@@ -77,11 +85,19 @@ public class ContratoSocialServico {
 		RucComp rucComp = rucCompService.obtemRucComp(intIdRucGeneral);
 		
 		//CadastroMobiliario cm = cadastroMobiliarioService.obtemCadastroMobiliario(decIdCadastroGeral);
-		
 		ContratoSocial contratoSocial = new ContratoSocial();
-		contratoSocial = obtemContratoSocial(decIdCadastroGeral);
-	    contratoSocial.setCapitalsocial((rucComp.getRco_val_cap_soc()==null ? new BigDecimal("1") : rucComp.getRco_val_cap_soc()/*.divide(new BigDecimal("100"))*/));
-	    return salvarContratoSocial(contratoSocial);
+		try {
+			contratoSocial = obtemContratoSocial(decIdCadastroGeral);
+			contratoSocial.setCapitalsocial((rucComp.getRco_val_cap_soc()==null ? new BigDecimal("1") : rucComp.getRco_val_cap_soc()/*.divide(new BigDecimal("100"))*/));
+			contratoSocial = salvarContratoSocial(contratoSocial); 
+			
+		} catch (Exception e) {
+			System.out.println(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocial #3] - " + e.getCause().getMessage());
+			// TODO: handle exception
+		}
+
+	    return contratoSocial;
+	    
 	}
 	
 	public ContratoSocial salvarContratoSocial(BigDecimal decIdCadastroGereal, Integer intIdRucGeneral, String strTextoAlteracao)
@@ -91,15 +107,20 @@ public class ContratoSocialServico {
 		//CadastroMobiliario cm = cadastroMobiliarioService.obtemCadastroMobiliario(decIdCadastroGereal);
 		
 		ContratoSocial contratoSocial = new ContratoSocial();
-		contratoSocial.setTipocadastro(new BigDecimal("2"));
-		contratoSocial.setUsuario("REGIN");
-		contratoSocial.setObservacaodescricaoalteracao(strTextoAlteracao);
-		contratoSocial.setCadastrogeral(decIdCadastroGereal); 
-        contratoSocial.setSequencia(new BigDecimal("1"));
-	    contratoSocial.setCapitalsocial((rucComp.getRco_val_cap_soc()==null ? new BigDecimal("1") : rucComp.getRco_val_cap_soc()/*.divide(new BigDecimal("10"))*/));
-	    contratoSocial.setTribcadastromobiliario_idkey(cadastroMobiliarioService.obtemCadastroMobiliario(decIdCadastroGereal).getTribcadastrogeral_idkey());
-	    contratoSocial.setIdkey(contratoSocialDao.findContratoSocialIdkey());
-
-	    return salvarContratoSocial(contratoSocial);
+		try {
+			contratoSocial.setTipocadastro(new BigDecimal("2"));
+			contratoSocial.setUsuario("REGIN");
+			contratoSocial.setObservacaodescricaoalteracao(strTextoAlteracao);
+			contratoSocial.setCadastrogeral(decIdCadastroGereal); 
+			contratoSocial.setSequencia(new BigDecimal("1"));
+			contratoSocial.setCapitalsocial((rucComp.getRco_val_cap_soc()==null ? new BigDecimal("1") : rucComp.getRco_val_cap_soc()/*.divide(new BigDecimal("10"))*/));
+			contratoSocial.setTribcadastromobiliario_idkey(cadastroMobiliarioService.obtemCadastroMobiliario(decIdCadastroGereal).getTribcadastrogeral_idkey());
+			contratoSocial.setIdkey(contratoSocialDao.findContratoSocialIdkey());
+			contratoSocial = salvarContratoSocial(contratoSocial); 
+		} catch (Exception e) {
+			System.out.println(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocial #4] - " + e.getCause().getMessage());
+		}
+		
+	    return contratoSocial;
 	}
 }

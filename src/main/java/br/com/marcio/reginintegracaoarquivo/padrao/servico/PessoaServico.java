@@ -124,6 +124,7 @@ public class PessoaServico {
 
 				if (pessoa  == null) {
 					codigoPessoa = new BigDecimal(obtemSequenciaPessoa().toString());
+					pessoa = new Pessoa();
 				}
 			}
 			else

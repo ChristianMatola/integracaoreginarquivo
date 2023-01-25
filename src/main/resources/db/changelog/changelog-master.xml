@@ -23,6 +23,9 @@
    </changeSet>
   <changeSet id="#52" author="marciodias">
   	<sql>ALTER TABLE integracaoregin.configuracoes ADD nome_cidade varchar(100) NULL;</sql>
-  </changeSet> 
+  </changeSet>
+  <changeSet id="#53" author="marciodias">
+  	<sql>ALTER TABLE integracaoregin.configuracoes ADD id_situacao_mobiliario integer NULL;</sql>
+  </changeSet>  
 </databaseChangeLog>
 	

@@ -11,7 +11,7 @@ import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Logradouro;
 
 public interface LogradouroRepositorio extends JpaRepository<Logradouro, BigDecimal>
 {	
-	@Query(value="select l from Logradouro l where l.strDescricao like %?1% and l.decCidade = ?2 order by l.decLogradouro desc")
+	@Query(value="select l from Logradouro l where l.strDescricao like %?1% and l.decCidade = ?2 order by l.decLogradouro")
 	List<Logradouro> findLogradouroBystrDescricaoAndDecCidade(String strDescricao, BigDecimal decCidade);
 
 	@Query(value="select nextval('aise.s90logradouro_7102')", nativeQuery=true)

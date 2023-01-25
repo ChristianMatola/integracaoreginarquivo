@@ -30,14 +30,15 @@ public class MobiliarioSituacaoServico {
 		return mobiliarioSituacao;
 	}
 	
-	public void salvarMobiliarioSituacao(BigDecimal decIdCadastroGeral)
+	public void salvarMobiliarioSituacao(BigDecimal decIdCadastroGeral, Integer intIdSituacao)
 	{
 		/*Rever aqui*/
 		MobiliarioSituacao mobiliarioSituacao = new MobiliarioSituacao(
 				decIdCadastroGeral,
 			    new BigDecimal(mobiliarioSituacaoDao.findMaxSequencial(decIdCadastroGeral) + 1),
 			    "S",
-			    (UtilConfiguracao.cliente == 1 ? new BigDecimal("7") : new BigDecimal("1")),
+			    new BigDecimal(intIdSituacao), 
+			    /*(UtilConfiguracao.cliente == 1 ? new BigDecimal("7") : new BigDecimal("1")),*/
 		 	    new Date(),
 		 	    "REGIN",
 			    new BigDecimal("1")

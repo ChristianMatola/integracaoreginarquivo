@@ -57,7 +57,8 @@ public class LogradouroServico {
 			logradouro = logradouros.save(logradouro);
 		} catch (Exception e) {
 			Utilidade.geraArquivo(
-					Calendar.getInstance().getTime() + " Logradouro [Salvar] - " + e.getCause().getMessage(), "E");
+					Calendar.getInstance().getTime() + " Logradouro [Salvar] [LOGRADOURO:[Cidade: " + logradouro.getDecCidade().toString() + "] - CódLogradouro: " + logradouro.getDecLogradouro().toString() + "/" + 
+			                                                                                 logradouro.getStrDescricao().toString() + " - " + e.getCause().getMessage(), "E");
 		}
 
 		return logradouro;

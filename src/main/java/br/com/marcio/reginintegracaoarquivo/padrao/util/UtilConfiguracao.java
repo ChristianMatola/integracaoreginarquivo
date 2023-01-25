@@ -14,7 +14,7 @@ public class UtilConfiguracao {
 	public String getCaminhoRelatorio() {
 		return this.caminho_relatorio;
 	}
-	
+	/*
 	public static Integer codigoCidade;
 	@Value("${codigocidade}")
 	public void setCodigoCidade(Integer codigoCidade) {
@@ -23,7 +23,7 @@ public class UtilConfiguracao {
 	public Integer getCodigoCidade() {
 		return this.codigoCidade;
 	}
-	
+	*//*
 	public static Integer cliente;
 	@Value("${cliente}")
 	public void setCliente(Integer cliente) {
@@ -31,5 +31,5 @@ public class UtilConfiguracao {
 	}
 	public Integer getCliente() {
 		return this.cliente;
-	}
+	}*/
 }

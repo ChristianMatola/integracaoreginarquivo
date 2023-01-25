@@ -63,25 +63,30 @@ public class ContratoSocialPessoaServico {
 		List<RucRelatProf> lstRucRelatProf = rucRelatProfService.obtemRucRelatProf(intIdRucGeneral);
 
 		Integer intContador = 1;
-		for (Iterator iterator = lstRucRelatProf.iterator(); iterator.hasNext();) 
-		{
-			RucRelatProf rucRelatProf = (RucRelatProf) iterator.next();
-			Integer intTotal = verficaExisteContratoSocial(idCadastroGeral, pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa());
-			if (intTotal == 0)
+		try {
+			for (Iterator iterator = lstRucRelatProf.iterator(); iterator.hasNext();) 
 			{
-				ContratoSocialPessoa contratoSocialPessoa = 
-						   new ContratoSocialPessoa(idCadastroGeral, 
-								   pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa(), 
-								   new BigDecimal(intContador.toString()), 
-								   new BigDecimal(rucRelatProf.getRrp_porc_part()).divide(new BigDecimal("100")), 
-								   (intContador == 1 ? "S" : "N"), 
-								   new BigDecimal(tipoRepresentanteService.obtemTipoRepresentante(rucRelatProf.getRrp_tge_vtip_relac()).getIntTipoSocio().toString()),
-								   new BigDecimal(obtemContratoSocialSequencial().toString()),
-								   contratoSocial.getIdkey()
-								  );
-				salvarContratoSocialPessoa(contratoSocialPessoa);
+				RucRelatProf rucRelatProf = (RucRelatProf) iterator.next();
+				Integer intTotal = verficaExisteContratoSocial(idCadastroGeral, pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa());
+				if (intTotal == 0)
+				{
+					ContratoSocialPessoa contratoSocialPessoa = 
+							new ContratoSocialPessoa(idCadastroGeral, 
+									pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa(), 
+									new BigDecimal(intContador.toString()), 
+									new BigDecimal(rucRelatProf.getRrp_porc_part()).divide(new BigDecimal("100")), 
+									(intContador == 1 ? "S" : "N"), 
+									new BigDecimal(tipoRepresentanteService.obtemTipoRepresentante(rucRelatProf.getRrp_tge_vtip_relac()).getIntTipoSocio().toString()),
+									new BigDecimal(obtemContratoSocialSequencial().toString()),
+									contratoSocial.getIdkey()
+									);
+					salvarContratoSocialPessoa(contratoSocialPessoa);
+				}
+				intContador++;
 			}
-			intContador++;
+			
+		} catch (Exception e) {
+			System.out.println(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocialPessoa #1] - " + e.getCause().getMessage());
 		}
 	}
 	
@@ -113,14 +118,14 @@ public class ContratoSocialPessoaServico {
 		List<ContratoSocialPessoa> lstContratoSocialPessoa = new ArrayList<>();
 		try {
 			
-		for (Iterator<RucRelatProf> iterator = lstRucRelatProf.iterator(); iterator.hasNext();) 
-		{
-			RucRelatProf rucRelatProf = (RucRelatProf) iterator.next();
-			//Verifica se a atividade existe no cadastro
-			//Integer intTemCadastro = verficaExisteContratoSocial(idCadastroGeral, pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa());
-			//if (intTemCadastro == 0)
-			//{
-				
+			for (Iterator<RucRelatProf> iterator = lstRucRelatProf.iterator(); iterator.hasNext();) 
+			{
+				RucRelatProf rucRelatProf = (RucRelatProf) iterator.next();
+				//Verifica se a atividade existe no cadastro
+				//Integer intTemCadastro = verficaExisteContratoSocial(idCadastroGeral, pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa());
+				//if (intTemCadastro == 0)
+				//{
+					
 				ContratoSocialPessoa contratoSocialPessoa = new ContratoSocialPessoa();
 				contratoSocialPessoa.setCadastrogeral(idCadastroGeral);
 				contratoSocialPessoa.setPessoa(pessoaService.obtemPessoa(rucRelatProf.getRrp_cgc_cpf_secd().trim()).get(0).getDecPessoa());
@@ -138,9 +143,9 @@ public class ContratoSocialPessoaServico {
 		}
 		contratoSocialPessoaDao.saveAll(lstContratoSocialPessoa);
 		} catch (ObjectOptimisticLockingFailureException e) {
-			System.out.println(e.getMessage());
+			System.out.println(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocialPessoa #2] - " + e.getCause().getMessage());
 			contratoSocialPessoaDao.saveAll(lstContratoSocialPessoa);
-			System.out.println(e.getMessage());
+			System.out.println(Calendar.getInstance().getTime() + " ContratoSocial [SalvarContratoSocialPessoa #3] - " + e.getCause().getMessage());
 		}
 
 		//salvarContratoSocialPessoa(contratoSocialPessoa);

@@ -11,8 +11,8 @@ public class ReginIntegracaoArquivoApplication {
 		SpringApplication.run(ReginIntegracaoArquivoApplication.class, args);
 		
 		String xxx = new BCryptPasswordEncoder().encode("123456");
-		System.out.println("xxxxxxxxxxxxxxx: " + xxx);
-		xxx = "";
+		//System.out.println("xxxxxxxxxxxxxxx: " + xxx);
+		//xxx = "";
 
 	}
 

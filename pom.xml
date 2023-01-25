@@ -11,7 +11,7 @@
 	</parent>
 	<groupId>br.com.marcio</groupId>
 	<artifactId>ReginIntegracaoArquivo</artifactId>
-	<version>2.1.8-RELEASE</version>
+	<version>2.2.0-RELEASE</version>
 	<name>ReginIntegracaoArquivo</name>
 	<description>Integração Elotech x Regin via arquivo - Api Rest</description>
 
