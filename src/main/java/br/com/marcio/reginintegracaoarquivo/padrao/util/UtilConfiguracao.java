@@ -32,4 +32,22 @@ public class UtilConfiguracao {
 	public Integer getCliente() {
 		return this.cliente;
 	}*/
+	
+	public static String lic_cliente;
+	@Value("${lic.cliente}")
+	public void setLicCliente(String lic_cliente) {
+		this.lic_cliente = lic_cliente;
+	}
+	public String getLicCliente() {
+		return this.lic_cliente;
+	}
+	
+	public static String lic_sistema;
+	@Value("${lic.sistema}")
+	public void setLicSistema(String lic_sistema) {
+		this.lic_sistema = lic_sistema;
+	}
+	public String getLicSistema() {
+		return this.lic_sistema;
+	}
 }

@@ -16,8 +16,10 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import br.com.marcio.reginintegracaoarquivo.padrao.util.UtilConfiguracao;
 import br.com.marcio.reginintegracaoarquivo.security.service.JwtUserDetailsServiceImpl;
 import io.jsonwebtoken.ExpiredJwtException;
+import licencasoftware.controller.Validacao;
 
 @Component
 public class JwtRequestFilter  extends OncePerRequestFilter {
@@ -57,6 +59,13 @@ public class JwtRequestFilter  extends OncePerRequestFilter {
 			}
 		} else {
 			logger.warn("JWT Token - a string não começa com 'Bearer'.");
+		}
+		//ValidaLicenca na requisição
+		licencasoftware.controller.Validacao c = new Validacao();
+		String[][] liberacao = c.validacaoLicenca(UtilConfiguracao.lic_cliente, UtilConfiguracao.lic_sistema);
+		if (liberacao[0][1].equals("401")) {
+			res.setStatus(401);
+			res.sendError(HttpServletResponse.SC_UNAUTHORIZED, liberacao[0][2]);
 		}
 		
 		if (intExpirado == 1)
