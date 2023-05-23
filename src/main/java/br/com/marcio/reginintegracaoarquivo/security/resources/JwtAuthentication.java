@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.marcio.reginintegracaoarquivo.security.config.FilterValidate;
 import br.com.marcio.reginintegracaoarquivo.security.config.JwtTokenUtil;
 import br.com.marcio.reginintegracaoarquivo.security.model.JwtRequest;
 import br.com.marcio.reginintegracaoarquivo.security.model.JwtUser;
@@ -41,35 +42,17 @@ public class JwtAuthentication {
 
 	@Autowired
 	private JwtUserDetailsServiceImpl userDetailsService;
+	
+	@Autowired
+	FilterValidate filterValidate;
 
 	@RequestMapping(value = "/api/reginimportacaoarquivo/autenticar", method = RequestMethod.POST)
 	public ResponseEntity<Response> createAuthenticationToken(@RequestBody JwtRequest authenticationRequest) 
-			throws AuthenticationException {
-		Authentication authentication = authenticationManager.authenticate(
-				new UsernamePasswordAuthenticationToken(authenticationRequest.getUsername(), 
-						                                authenticationRequest.getPassword()));
-		SecurityContextHolder.getContext().setAuthentication(authentication);
-		final UserDetails userDetails = userDetailsService.loadUserByUsername(authenticationRequest.getUsername());
-		
-		final String token         = jwtTokenUtil.generateToken((JwtUser) userDetails, 1);
-		final String token_refresh = jwtTokenUtil.generateToken((JwtUser) userDetails, 2);
-		
-		List<String> tokens = new ArrayList<>();
-		tokens.add(token);
-		tokens.add(token_refresh);
-
-		//return ResponseEntity.ok(new JwtResponse(token));
+	{
+	
 		Response r = new Response();
-		r.setTimesatamp(System.currentTimeMillis());
-		r.setTitulo("Retorno");
-		if(token.trim() == "") {
-			r.setData(null);
-			r.setStatus(401l); 
-		}
-		else {
-			r.setData(tokens);
-			r.setStatus(200l);
-		}
+		r = filterValidate.filterValidate(authenticationRequest);
+
 		return ResponseEntity.status(HttpStatus.OK).body(r);
 		//return ResponseEntity.ok(tokens);
 	}
@@ -113,7 +96,7 @@ public class JwtAuthentication {
 	}
 	
 	
-
+/*
 	private void authenticate(String username, String password) throws Exception {
 
 		try {
@@ -123,5 +106,5 @@ public class JwtAuthentication {
 		} catch (BadCredentialsException e) {
 			throw new Exception("INVALID_CREDENTIALS", e);
 		}
-	}
+	}*/
 }

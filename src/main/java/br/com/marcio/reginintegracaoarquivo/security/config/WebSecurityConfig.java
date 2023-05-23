@@ -24,9 +24,9 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig  extends WebSecurityConfigurerAdapter {
 
-	@Autowired
+	/*@Autowired
 	private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-	
+	*/
 	@Autowired
 	private UserDetailsService jwtUserDetailsService;
 

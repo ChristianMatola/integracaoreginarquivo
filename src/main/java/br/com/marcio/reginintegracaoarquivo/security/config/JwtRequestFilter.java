@@ -34,11 +34,12 @@ public class JwtRequestFilter  extends OncePerRequestFilter {
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {
 
+
 		final String requestTokenHeader = request.getHeader("Authorization");
 		int intExpirado = 0;
 		HttpServletRequest req = (HttpServletRequest) request;
 	    HttpServletResponse res = (HttpServletResponse) response;
-		
+	    
 	    String username = null;
 		String jwtToken = null;
 
@@ -60,25 +61,9 @@ public class JwtRequestFilter  extends OncePerRequestFilter {
 		} else {
 			logger.warn("JWT Token - a string não começa com 'Bearer'.");
 		}
-		//ValidaLicenca na requisição
-		licencasoftware.controller.Validacao c = new Validacao();
-		String[][] liberacao = c.validacaoLicenca(UtilConfiguracao.lic_cliente, UtilConfiguracao.lic_sistema);
-		if (liberacao[0][1].equals("401")) {
-			res.setStatus(401);
-			res.sendError(HttpServletResponse.SC_UNAUTHORIZED, liberacao[0][2]);
-		}
 		
-		if (intExpirado == 1)
-		{
-			//response.setStatus(401);
-			//response.sendError(401);
-			res.setStatus(401);
-			res.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
-			//return;
-		}
-
 		// Once we get the token validate it.
-		Authentication aaa = SecurityContextHolder.getContext().getAuthentication();
+		//Authentication aaa = SecurityContextHolder.getContext().getAuthentication();
 		if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 			UserDetails userDetails = this.jwtUserDetailsService.loadUserByUsername(username);
 
@@ -97,7 +82,7 @@ public class JwtRequestFilter  extends OncePerRequestFilter {
 				SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
 			}
 		}
-
+		
 		filterChain.doFilter(req, res);
 	}	
 }
