@@ -19,6 +19,7 @@ import br.com.marcio.reginintegracaoarquivo.padrao.modelo.RucProf;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.CadastroGeral;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.CadastroMobiliario;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.ContratoSocial;
+import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.ObservacaoCadastro;
 import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.Pessoa;
 import br.com.marcio.reginintegracaoarquivo.padrao.util.Utilidade;
 import br.com.marcio.reginintegracaoarquivo.security.response.Response;
@@ -74,6 +75,9 @@ public class ProcessaDadosServico {
 	
 	@Autowired
 	private ConfiguracaoServico configuracaoService;
+	
+	@Autowired
+	private ObservacaoCadastroServico observacaoCadastroServico;
 	
 	private Integer existeTipo209(List<PscProtEventoRfb> lstPscProtEventoRfb, Integer intForcar, String strCpfCnpj) {
 		Integer intRet = 0;
@@ -230,7 +234,7 @@ public class ProcessaDadosServico {
 						System.out.println("========================");
 						System.out.println("=====####" + pscProtEventoRfb.getPev_cod_evento().toString() +  "####=====");
 						System.out.println("========================");
-						if (pscProtEventoRfb.getPev_cod_evento() == 202) // 202 - Alteração da pessoa física responsável
+						if ((pscProtEventoRfb.getPev_cod_evento() == 202) && (intForcar == 1)) // 202 - Alteração da pessoa física responsável
 																			// perante o CNPJ
 						{// Aqui ver uma forma de sempre incluir um novo contrato social com as novas
 							// informacoes
@@ -240,14 +244,14 @@ public class ProcessaDadosServico {
 									rucGeneral.getIntIdRucGeneral(),
 									((CadastroGeral)r.getData()).getCadastrogeral());
 						} 
-						else if (pscProtEventoRfb.getPev_cod_evento() == 203) // 203 - Exclusão do título do
+						else if ((pscProtEventoRfb.getPev_cod_evento() == 203) && (intForcar == 1)) // 203 - Exclusão do título do
 																				// estabelecimento (nome de fantasia)
 						{
 							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 203]", "P");
 							pessoa.setStrNomeFantasiaPessoa("");
 							pessoaServico.salvarPessoa(pessoa);
 						} 
-						else if (pscProtEventoRfb.getPev_cod_evento() == 211) // Alteração de endereço dentro do mesmo
+						else if ((pscProtEventoRfb.getPev_cod_evento() == 211)  && (intForcar == 1)) // Alteração de endereço dentro do mesmo
 																				// município
 						{
 							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 211]", "P");
@@ -263,7 +267,7 @@ public class ProcessaDadosServico {
 							pessoa.setStrNomePessoa(rucGeneral.getRgenomb());
 							pessoaServico.salvarPessoa(pessoa);
 						} 
-						else if (pscProtEventoRfb.getPev_cod_evento() == 225) // 225 - Alteração da natureza jurídica
+						else if ((pscProtEventoRfb.getPev_cod_evento() == 225)  && (intForcar == 1)) // 225 - Alteração da natureza jurídica
 						{
 							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 225]", "P");
 							CadastroMobiliario cadastroMobiliario = cadastroMobiliarioServico
@@ -272,20 +276,20 @@ public class ProcessaDadosServico {
 							cadastroMobiliario.setIdnaturezajuridica(new BigDecimal(rucComp.getRco_tnc_cod_natur()));
 							cadastroMobiliarioServico.salvarCadastroMobiliario(cadastroMobiliario);
 						} 
-						else if (pscProtEventoRfb.getPev_cod_evento() == 244) // 244 - Alteração de atividades
+						else if ((pscProtEventoRfb.getPev_cod_evento() == 244)  && (intForcar == 1)) // 244 - Alteração de atividades
 																				// econômicas (principal e secundárias)
 						{
 							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 244]", "P");
 							mobiarioAtividadeServico.alterarMobiliarioAtividade(((CadastroGeral)r.getData()).getCadastrogeral(),
 									rucGeneral.getIntIdRucGeneral());
 						} 
-						else if (pscProtEventoRfb.getPev_cod_evento() == 247) // 247 - Alteração de capital social
+						else if ((pscProtEventoRfb.getPev_cod_evento() == 247)  && (intForcar == 1)) // 247 - Alteração de capital social
 						{
 							//Utilidade.geraArquivo(Calendar.getInstance().getTime() + " ProcessamentoDados [Processo 247]", "P");
 							contratoSocialServico.salvarContratoSocial(((CadastroGeral)r.getData()).getCadastrogeral(),
 									rucGeneral.getIntIdRucGeneral());
 						}
-						else if (pscProtEventoRfb.getPev_cod_evento() == 517) // Baixa
+						else if (pscProtEventoRfb.getPev_cod_evento() == 517 ) // Baixa
 						{
 							mobiarioSituacaoServico.salvarMobiliarioBaixado(((CadastroGeral)r.getData()).getCadastrogeral(), rucGeneral);
 						}
@@ -307,6 +311,25 @@ public class ProcessaDadosServico {
 					intRetorno = 2;
 				}*/
 			}
+			
+			String strEventos = "";
+			for (int i = 0; i < lstPscProtEventoRfb.size(); i++) {
+				strEventos = strEventos.concat(lstPscProtEventoRfb.get(i).getPev_cod_evento().toString().concat(" - ").concat(lstPscProtEventoRfb.get(i).getPev_nome_evento().concat(";/n")) );
+			}
+			
+			
+			
+			String strObservacao = "Registro inclusão/alteração [REGIN] "
+					              .concat("Protocolo: ").concat(strProtocolo).concat("/n")
+					              .concat("Eventos: ").concat("/n")
+					              .concat(strEventos);
+			ObservacaoCadastro obs = new ObservacaoCadastro();
+			obs.setTipocadastro(new BigDecimal("2"));
+			obs.setCadastrogeral(rucGeneral.getDecCadastroGeralAise());
+			obs.setDescricao(strObservacao);
+			obs.setRestritiva("N");
+			obs.setUsuario("REGIN");
+			obs = observacaoCadastroServico.salvarObservacaoCadastro(obs);
 		} 
 		catch (Exception e) {
 			r.setStatus(new Long(HttpStatus.NOT_MODIFIED.value()));

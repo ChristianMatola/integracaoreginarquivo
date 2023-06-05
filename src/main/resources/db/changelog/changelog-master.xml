@@ -26,6 +26,7 @@
   </changeSet>
   <changeSet id="#53" author="marciodias">
   	<sql>ALTER TABLE integracaoregin.configuracoes ADD id_situacao_mobiliario integer NULL;</sql>
-  </changeSet>  
+  </changeSet>
+   
 </databaseChangeLog>
 	
