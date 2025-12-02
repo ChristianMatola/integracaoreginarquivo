@@ -11,10 +11,10 @@ import br.com.marcio.reginintegracaoarquivo.padrao.modelo.elotech.ObservacaoCada
 
 public interface ObservacaoCadastroRepositorio extends JpaRepository<ObservacaoCadastro, BigDecimal>
 {
-	@Query("select count(*) "
-			+ " from ObservacaoResposta as or "
-			+ " where or.tipocadastro = ?1 "
-			+ "   and or.cadastrogeral = ?2 ")
-	BigDecimal findTotalSequenciaObservacaoCadastro(BigDecimal intTipoCadastro, BigDecimal intCadastroGeral);
+	@Query("select count(x) "
+			+ " from ObservacaoCadastro  x "
+			+ " where x.tipocadastro = ?1 "
+			+ "   and x.cadastrogeral = ?2 ")
+	BigDecimal findTotalSequenciaObservacaoCadastro(BigDecimal decTipoCadastro, BigDecimal decCadastroGeral);
 }
 

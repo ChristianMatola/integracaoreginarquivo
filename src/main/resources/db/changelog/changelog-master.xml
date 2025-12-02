@@ -5,9 +5,11 @@
         xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
         xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd
     http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+    <!-- 
  	<changeSet author="marciodias" id="#50">
 	    <sql>ALTER TABLE integracaoregin.arquivos ADD situacao character varying(1) NOT NULL DEFAULT 'A';</sql>
    </changeSet>
+   
    <changeSet author="marciodias" id="#51">
    		<createTable tableName="configuracoes" schemaName="integracaoregin">
 		    <column name="id_configuracao" autoIncrement="true" type="integer">
@@ -27,6 +29,6 @@
   <changeSet id="#53" author="marciodias">
   	<sql>ALTER TABLE integracaoregin.configuracoes ADD id_situacao_mobiliario integer NULL;</sql>
   </changeSet>
-   
+   -->
 </databaseChangeLog>
 	

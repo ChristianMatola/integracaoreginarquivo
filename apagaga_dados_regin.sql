@@ -70,6 +70,10 @@ select * from aise.logradouro l where descricao = '10R GREGORIO PINTO' and cidad
 select l from aise.Logradouro l where l.descricao like '%10R GREGORIO PINTO%' and l.Cidade = 3243 order by l.Logradouro desc
 select * from aise.tribcadastromobiliario t 
 select integracaoregin.apagaimportacao(152558, '0020227792246');
+
+
+
+
 CREATE OR REPLACE FUNCTION integracaoregin.apagaimportacao(cod integer, prot varchar)
  RETURNS void 
  LANGUAGE plpgsql
@@ -109,6 +113,8 @@ $function$
 
 
 select integracaoregin.apagaimportacaoregin('0020228045398')
+
+
 CREATE OR REPLACE FUNCTION integracaoregin.apagaimportacaoregin(prot varchar)
  RETURNS varchar(1) 
  LANGUAGE plpgsql

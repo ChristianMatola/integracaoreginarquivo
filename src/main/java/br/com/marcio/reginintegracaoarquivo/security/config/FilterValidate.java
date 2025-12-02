@@ -18,7 +18,7 @@ import br.com.marcio.reginintegracaoarquivo.security.model.JwtRequest;
 import br.com.marcio.reginintegracaoarquivo.security.model.JwtUser;
 import br.com.marcio.reginintegracaoarquivo.security.response.Response;
 import br.com.marcio.reginintegracaoarquivo.security.service.JwtUserDetailsServiceImpl;
-import licencasoftware.controller.Validacao;
+//import licencasoftware.controller.Validacao;
 
 @Service
 public class FilterValidate {
@@ -47,13 +47,13 @@ public class FilterValidate {
 		tokens.add(token);
 		tokens.add(token_refresh);
 
-		licencasoftware.controller.Validacao c = new Validacao();
-		String[][] liberacao = c.validacaoLicenca(UtilConfiguracao.lic_cliente, UtilConfiguracao.lic_sistema);
-		if (liberacao[0][1].equals("401")) {
+		//licencasoftware.controller.Validacao c = new Validacao();
+		//String[][] liberacao = c.validacaoLicenca(UtilConfiguracao.lic_cliente, UtilConfiguracao.lic_sistema);
+		/*if (liberacao[0][1].equals("401")) {
 			r.setStatus(503l);
 			r.setMensagem(liberacao[0][2]);
 		}
-		else {
+		else */{
 			if(token.trim() == "") {
 				r.setData(null);
 				r.setStatus(401l); 

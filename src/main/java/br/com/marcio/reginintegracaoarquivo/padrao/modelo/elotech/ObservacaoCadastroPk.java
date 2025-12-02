@@ -18,4 +18,6 @@ public class ObservacaoCadastroPk implements Serializable {
 	private BigDecimal tipocadastro;
 	
 	private BigDecimal cadastrogeral;
+	
+	private BigDecimal sequencia;
 }

@@ -32,6 +32,7 @@ public class ObservacaoCadastro
 	@Column(name="cadastrogeral", columnDefinition="numeric(10,0)", nullable=false)
 	private BigDecimal cadastrogeral;
 	
+	@Id
 	@Column(name="sequencia", columnDefinition="numeric(10,0)")
 	private BigDecimal sequencia;
 	

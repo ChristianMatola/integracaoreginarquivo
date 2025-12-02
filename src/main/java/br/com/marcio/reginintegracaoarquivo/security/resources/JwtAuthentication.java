@@ -52,7 +52,7 @@ public class JwtAuthentication {
 	
 		Response r = new Response();
 		r = filterValidate.filterValidate(authenticationRequest);
-
+		
 		return ResponseEntity.status(HttpStatus.OK).body(r);
 		//return ResponseEntity.ok(tokens);
 	}
